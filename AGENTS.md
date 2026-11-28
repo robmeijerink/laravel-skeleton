@@ -4,9 +4,9 @@ Laravel project on PostgreSQL. All tooling runs in Docker via Task; PHP, Pun, Co
 
 ## Commands
 
-- `task check`: Pun (`pun check --fix`: formats, applies lint fixes, analyses at PHPStan level max) and the frontend formatter (they edit files), the TypeScript check, Pest and type coverage (`composer qa`). Run it after every change; work is done only when it passes.
+- `task check`: Pun (`pun check --fix`: formats, applies lint fixes, analyses at PHPStan level max) and the frontend formatter (they edit files), the TypeScript check, Pest and type coverage (the `qa` Composer script, run by Pun). Run it after every change; work is done only when it passes.
 - `task test -- --filter=Name`: Pest, for the red/green loop on one test. Add `--coverage` for a coverage report.
-- `task artisan -- <args>`, `task pun -- <args>`, `task composer -- <args>`, `task bun -- <args>`: any other command, e.g. `task artisan -- make:model Post -m`. PHP packages go through Pun (`task pun -- require <pkg>`); Composer only runs scripts.
+- `task artisan -- <args>`, `task pun -- <args>`, `task bun -- <args>`: any other command, e.g. `task artisan -- make:model Post -m`. PHP packages and Composer scripts go through Pun (`task pun -- require <pkg>`, `task pun -- composer run <script>`).
 - Don't run `task dev` (never exits) or a bare `task` (interactive menu).
 - Never run `php`, `pun`, `composer`, `bun` or `node` directly: they don't exist on the host, and in the sandbox `task` is the only supported entry point.
 

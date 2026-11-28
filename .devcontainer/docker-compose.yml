@@ -31,8 +31,8 @@ services:
       # Native binaries (Tailwind, Rollup, ...) must be built for Linux, and a volume is much
       # faster than a bind mount on macOS. The host never runs them.
       - node_modules:/app/node_modules
-    # `composer run dev` (from the Laravel app): serve, queue, logs and Vite together
-    command: composer run dev
+    # The `dev` Composer script (from the Laravel app), run by the project's Pun: serve, queue, logs and Vite together
+    command: vendor/bin/pun composer run dev
     # Bound to localhost only
     ports:
       - "127.0.0.1:8000:8000"

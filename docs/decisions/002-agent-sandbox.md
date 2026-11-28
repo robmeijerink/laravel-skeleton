@@ -9,7 +9,7 @@
 * **Own volumes** for `vendor/`, `node_modules/`, the Composer, Pun and Bun caches and the Claude login. The host's `vendor/` is not writable by the agent: Composer scripts (`post-autoload-dump` runs `artisan package:discover`) and service providers in `vendor/` run on the host later.
 * **Hardened container:** non-root user (on Linux with your own uid), all capabilities dropped, `no-new-privileges`, a process limit.
 * **No credentials for git remotes**, so the agent can't push.
-* **`php`, `pun`, `composer`, `bun` and `node` are denied** in `.claude/settings.json`; the agent uses `task`, which in the sandbox is `.devcontainer/agent-task.sh` (check, test, fmt, artisan, pun, composer, bun).
+* **`php`, `pun`, `composer`, `bun` and `node` are denied** in `.claude/settings.json`; the agent uses `task`, which in the sandbox is `.devcontainer/agent-task.sh` (check, test, fmt, artisan, pun, bun).
 
 ## What It Does Not Guarantee
 * **Code the agent writes runs outside the sandbox later.** Tests, migrations, service providers, Composer scripts, `vite.config.ts` and the app itself run on the host side (the `app` container) via `task check`, `task dev` and the rest. Review the diff, especially `composer.json` scripts, new dependencies and `vite.config.ts`, before running `task` on the host.

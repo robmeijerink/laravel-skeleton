@@ -104,7 +104,7 @@ for pkg in laravel/pint larastan/larastan rector/rector; do
   fi
 done
 rm -f pint.json phpstan.neon phpstan.neon.dist rector.php
-pun require --dev shipfastlabs/pun pestphp/pest-plugin-arch pestphp/pest-plugin-type-coverage laravel/pao
+pun require --dev shipfastlabs/pun:^0.4.6 pestphp/pest-plugin-arch pestphp/pest-plugin-type-coverage laravel/pao
 # Stricter Laravel defaults (strict models, immutable dates, no destructive commands in production, ...)
 pun require nunomaduro/essentials
 cat > pun.toml <<'TOML'
@@ -179,7 +179,7 @@ php -r '
   $front = $frontCi = [];
   if (isset($npm["check:fix"], $npm["check"])) { $front[] = "bun run check:fix"; $frontCi[] = "bun run check"; }
   if (isset($npm["types:check"])) { $front[] = $frontCi[] = "bun run types:check"; }
-  // Composer kills a script after 300s; type coverage on a cold PHPStan cache on a slow machine can need longer
+  // Pun (like Composer) kills a script after 300s; type coverage on a cold PHPStan cache on a slow machine can need longer
   $json["scripts"]["qa"] = ["Composer\\Config::disableProcessTimeout", "@pun", ...($ts ? ["@types:generate"] : []), ...$front, "@test:coverage", "@test:types"];
   $json["scripts"]["qa:ci"] = ["Composer\\Config::disableProcessTimeout", "@pun:ci", ...$frontCi, ...($ts ? ["@types:verify"] : []), "@test:coverage", "@test:types"];
   file_put_contents($file, json_encode($json, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");

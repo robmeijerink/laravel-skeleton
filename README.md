@@ -96,7 +96,7 @@ If something goes wrong halfway, `init` stops and tells you how to undo the part
 
 | | |
 | :--- | :--- |
-| **PHP 8.5** | In a Docker image with Pun, Composer and the extensions `pdo_pgsql`, `intl`, `zip`, `bcmath`, `pcntl`, `redis` and `opcache`. The PHP version is the only version that is pinned; Dependabot proposes upgrades. |
+| **PHP 8.5** | In a Docker image with Pun, Composer (for the Laravel installer) and the extensions `pdo_pgsql`, `intl`, `zip`, `bcmath`, `pcntl`, `redis` and `opcache`. The PHP version is the only version that is pinned; Dependabot proposes upgrades. |
 | **PostgreSQL 18** | For development and tests. Tests use a separate `testing` database, so they never touch your development data. |
 | **Bun** | Replaces Node and npm: installs the frontend packages and runs Vite. |
 | **Redis** | Optional, via `--redis` |
@@ -108,7 +108,7 @@ If something goes wrong halfway, `init` stops and tells you how to undo the part
 
 | Tool | Setting |
 | :--- | :--- |
-| [Pun](https://punphp.com) | One tool, configured in `pun.toml`, that formats like Pint (Laravel preset), lints with Rector's dead-code, code-quality, type-declaration and PHP-upgrade sets, and analyses like PHPStan at **level max**, the strictest level, with Larastan's and Carbon's checks. It also installs the Composer packages. |
+| [Pun](https://punphp.com) | One tool, configured in `pun.toml`, that formats like Pint (Laravel preset), lints with Rector's dead-code, code-quality, type-declaration and PHP-upgrade sets, and analyses like PHPStan at **level max**, the strictest level, with Larastan's and Carbon's checks. It also installs the Composer packages and runs the Composer scripts. |
 | [Pest](https://pestphp.com) | Test framework, with the arch and type-coverage plugins. Tests run in parallel, each process with its own copy of the testing database. |
 | Pest arch tests | `tests/Unit/ArchTest.php`, with the `php` and `security` presets. Add your own rules there. |
 | Pest type coverage | Minimum **100%**: every parameter, return value and property must have a type |
@@ -159,8 +159,7 @@ Run `task` without arguments for a searchable menu (needs fzf). Arguments for th
 | `task test` | Run the tests, for example `task test -- --filter=UserTest` |
 | `task fmt` | Format the code with Pun |
 | `task artisan -- <command>` | Run Artisan, for example `task artisan -- make:model Post -m` |
-| `task pun -- <command>` | Run Pun, for example `task pun -- require spatie/laravel-data` to add a package |
-| `task composer -- <command>` | Run a Composer script or command, for example `task composer -- qa` |
+| `task pun -- <command>` | Run Pun, for example `task pun -- require spatie/laravel-data` to add a package, or `task pun -- composer run qa` to run a Composer script |
 | `task bun -- <command>` | Run Bun, for example `task bun -- add -d vitest` |
 | `task shell` | Open a shell in the app container |
 | `task agent` | Start Claude Code in the sandbox; Claude's own flags go after `--` |
@@ -168,15 +167,15 @@ Run `task` without arguments for a searchable menu (needs fzf). Arguments for th
 | `task build` | Build the production image, tagged with the folder name |
 | `task build:dev` | Rebuild the development image with the latest Composer, Pun, Bun and Laravel installer |
 
-The quality checks are also Composer scripts, so `task check`, the sandbox and CI all run the same definition:
+The quality checks are also Composer scripts, which Pun runs (`task pun -- composer run <script>`), so `task check`, the sandbox and CI all run the same definition:
 
 | Script | What it runs |
 | :--- | :--- |
-| `composer qa` | Everything `task check` runs (the tests run once, with coverage) |
-| `composer qa:ci` | The same, but Pun and the frontend formatter only report instead of changing files (used by CI) |
-| `composer pun`, `test:unit`, `test:types` | Pun (`pun check --fix`), the tests without coverage, and the type-coverage check on their own |
-| `composer test:coverage` | The tests with coverage; fails below 100% |
-| `composer types:generate` | Regenerate the TypeScript types from PHP (React, Vue and the SPAs) |
+| `qa` | Everything `task check` runs (the tests run once, with coverage) |
+| `qa:ci` | The same, but Pun and the frontend formatter only report instead of changing files (used by CI) |
+| `pun`, `test:unit`, `test:types` | Pun (`pun check --fix`), the tests without coverage, and the type-coverage check on their own |
+| `test:coverage` | The tests with coverage; fails below 100% |
+| `types:generate` | Regenerate the TypeScript types from PHP (React, Vue and the SPAs) |
 
 ## Development environment
 
@@ -221,7 +220,7 @@ The sandbox:
 - runs as a non-root user with all Linux capabilities removed;
 - uses the same PostgreSQL server as you, but only the `testing` database, through `.env.testing`.
 
-Inside the sandbox, `task check`, `task test`, `task fmt`, `task artisan`, `task pun`, `task composer` and `task bun` work the same as on your machine.
+Inside the sandbox, `task check`, `task test`, `task fmt`, `task artisan`, `task pun` and `task bun` work the same as on your machine.
 
 The sandbox limits what an agent can reach, but the code it writes still runs on your machine when you run `task check` or `task dev`, and its network access is open. Review its changes before you run them. The [sandbox decision record](docs/decisions/002-agent-sandbox.md) explains the limits in detail.
 
@@ -308,7 +307,7 @@ The reasoning behind the setup is in [`docs/decisions/`](docs/decisions/):
 - [Agent sandbox](docs/decisions/002-agent-sandbox.md): what the sandbox protects against, and what it does not
 - [Template and `task init`](docs/decisions/003-template-and-init.md): why the template contains no Laravel code, and which upstream quirks `init` works around
 - [Stack choices](docs/decisions/004-stack-choices.md): PostgreSQL, Bun, FrankenPHP, and how versions stay current
-- [Pun](docs/decisions/005-pun.md): why Pun replaces Pint, Rector, Larastan and most of Composer
+- [Pun](docs/decisions/005-pun.md): why Pun replaces Pint, Rector, Larastan and Composer
 
 ## License
 

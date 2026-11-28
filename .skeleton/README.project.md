@@ -24,8 +24,7 @@ Arguments for the underlying tool go after `--`.
 | `task test` | Run the tests, for example `task test -- --filter=UserTest` |
 | `task fmt` | Format the code with Pun |
 | `task artisan -- <command>` | Run Artisan, for example `task artisan -- make:model Post -m` |
-| `task pun -- <command>` | Run Pun, for example `task pun -- require spatie/laravel-data` to add a package |
-| `task composer -- <command>` | Run a Composer script or command, for example `task composer -- qa` |
+| `task pun -- <command>` | Run Pun, for example `task pun -- require spatie/laravel-data` to add a package, or `task pun -- composer run qa` to run a Composer script |
 | `task bun -- <command>` | Run Bun, for example `task bun -- add -d vitest` |
 | `task shell` | Open a shell in the app container |
 | `task agent` | Start Claude Code in the sandbox; Claude's own flags go after `--` |
@@ -62,7 +61,7 @@ When an AI agent runs these tools, Pun and [PAO](https://github.com/laravel/pao)
 
 Pun and the frontend formatter change files; the other steps only report. CI runs the same steps but changes nothing, so it fails if any of them would still change something. `.prettierignore` keeps the frontend formatter away from the files that came with the template.
 
-The steps are Composer scripts, so `task check`, the AI sandbox and CI share one definition: `composer qa` runs them all, `composer qa:ci` is the CI version, and `pun`, `test:unit` and `test:types` run one step each.
+The steps are Composer scripts, which Pun runs, so `task check`, the AI sandbox and CI share one definition: `qa` runs them all, `qa:ci` is the CI version, and `pun`, `test:unit` and `test:types` run one step each (`task pun -- composer run test:unit`).
 
 **Code coverage.** Every line of your code needs a test. Lines of the starter kit that its own tests did not reach are excluded with PHPUnit's markers: `// @codeCoverageIgnore` for a single line, or a `// @codeCoverageIgnoreStart` / `// @codeCoverageIgnoreEnd` pair around several. Remove a marker when you add a test for that code. Run `task test -- --coverage` for a report per file.
 
@@ -89,7 +88,7 @@ final class UserData extends Data
 }
 ```
 
-`task check` (or `composer types:generate`) then writes its type to `resources/js/generated/generated.d.ts`, where it is available as `App.Data.UserData`. Commit the file: CI regenerates it and fails if it is out of date, so the frontend can never use a type that no longer matches the backend.
+`task check` (or `task pun -- composer run types:generate`) then writes its type to `resources/js/generated/generated.d.ts`, where it is available as `App.Data.UserData`. Commit the file: CI regenerates it and fails if it is out of date, so the frontend can never use a type that no longer matches the backend.
 
 ## Configuration and secrets
 
@@ -112,7 +111,7 @@ Never run `php artisan config:cache` locally: it writes all your secrets in plai
 - runs as a non-root user with all Linux capabilities removed;
 - uses only the `testing` database, through `.env.testing`.
 
-Inside the sandbox, `task check`, `task test`, `task fmt`, `task artisan`, `task pun`, `task composer` and `task bun` work as on your machine.
+Inside the sandbox, `task check`, `task test`, `task fmt`, `task artisan`, `task pun` and `task bun` work as on your machine.
 
 The code an agent writes still runs on your machine when you run `task check` or `task dev`, and the sandbox has open network access. Review its changes before you run them. The [sandbox decision record](docs/decisions/002-agent-sandbox.md) explains the limits.
 

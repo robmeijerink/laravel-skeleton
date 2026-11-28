@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+Pun runs the Composer scripts; Composer stays only for the Laravel installer.
+
+- `task check`, the sandbox, CI and `task dev` run the scripts with `pun composer run` (Pun 0.4.6 or later; `init` requires it).
+- `task composer` is gone: run a script with `task pun -- composer run <script>`.
+- Existing projects: `task pun -- update shipfastlabs/pun` for Pun 0.4.6, then apply the changes to `Taskfile.yaml`, `.devcontainer/` and `.github/workflows/ci.yml`.
+
 ## 0.2.0 - 2026-11-24
 
 [Pun](https://punphp.com) replaces Pint, Rector, Larastan and most of Composer.

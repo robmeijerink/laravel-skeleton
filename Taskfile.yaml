@@ -121,7 +121,7 @@ tasks:
     # Formats instead of only checking, so agents never spend a round trip on formatting (CI still checks).
     deps: [volumes]
     cmds:
-      - "{{.COMPOSE}} --progress quiet run --rm app sh -c 'composer qa'"
+      - "{{.COMPOSE}} --progress quiet run --rm app vendor/bin/pun composer run qa"
 
   fmt:
     desc: Format the code with Pun
@@ -136,18 +136,12 @@ tasks:
       - "{{.APP}} php artisan {{.CLI_ARGS}}"
 
   pun:
-    desc: Run any Pun command, e.g. packages (task pun -- require spatie/laravel-data)
+    desc: Run any Pun command or Composer script (task pun -- require spatie/laravel-data, task pun -- composer run qa)
     deps: [volumes]
     cmds:
       # The project's locked Pun once vendor/ exists; the image's Pun installs a fresh clone
       - >-
         {{.APP}} sh -c '[ -x vendor/bin/pun ] && exec vendor/bin/pun "$@" || exec pun "$@"' pun {{.CLI_ARGS}}
-
-  composer:
-    desc: Run a Composer command or script (task composer -- qa)
-    deps: [volumes]
-    cmds:
-      - "{{.APP}} composer {{.CLI_ARGS}}"
 
   bun:
     desc: Run any Bun command (task bun -- add -d vitest)

@@ -14,13 +14,12 @@ deps() {
 }
 
 case "$cmd" in
-  check) deps && composer qa ;;
+  check) deps && exec vendor/bin/pun composer run qa ;;
   test) deps && exec vendor/bin/pest "$@" ;;
   fmt) deps && exec vendor/bin/pun format "$@" ;;
   artisan) deps && exec php artisan "$@" ;;
   # The project's locked Pun once vendor/ exists; the image's Pun before that
   pun) if [ -x vendor/bin/pun ]; then exec vendor/bin/pun "$@"; else exec pun "$@"; fi ;;
-  composer) exec composer "$@" ;;
   bun) exec bun "$@" ;;
-  *) echo "task '$cmd' is not available in the agent sandbox (available: check, test, fmt, artisan, pun, composer, bun)" >&2; exit 1 ;;
+  *) echo "task '$cmd' is not available in the agent sandbox (available: check, test, fmt, artisan, pun, bun)" >&2; exit 1 ;;
 esac

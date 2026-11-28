@@ -20,8 +20,8 @@ RUN install-php-extensions pdo_pgsql intl zip bcmath pcntl redis opcache pcov
 # Pest's type coverage runs PHPStan inside the PHP process, and the CLI default of 128M is too little
 RUN echo "memory_limit=1G" > "$PHP_INI_DIR/conf.d/zz-memory.ini"
 
-# Composer runs the Laravel installer and the project's Composer scripts (`composer qa`, `composer run dev`);
-# Pun installs the packages and formats, lints and analyses the code (docs/decisions/005-pun.md)
+# Composer only runs the Laravel installer (`laravel new` calls it); Pun installs the packages, runs the
+# Composer scripts and formats, lints and analyses the code (docs/decisions/005-pun.md)
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 # This Pun installs the packages of a fresh clone (vendor/ is empty). The checks run the project's own
 # locked Pun from vendor/bin, which Dependabot updates. The installer verifies the SHA-256 checksum.

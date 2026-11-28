@@ -2,7 +2,7 @@
 # Oxlint and Oxfmt for the stacks whose starter kit doesn't bring them (Blade, Livewire, the SPA stubs).
 # The React and Vue kits run the same tools through Vite+ (`vp check`); this gives the other stacks the
 # same checks and the same style (single quotes, 4 spaces), as the `check` and `check:fix` scripts that
-# `composer qa` picks up. Scoped to resources/js: the tools would otherwise read node_modules and
+# `qa` picks up. Scoped to resources/js: the tools would otherwise read node_modules and
 # reformat composer.json and the template's own files.
 set -euo pipefail
 
