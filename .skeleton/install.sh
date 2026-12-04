@@ -104,7 +104,10 @@ for pkg in laravel/pint larastan/larastan rector/rector; do
   fi
 done
 rm -f pint.json phpstan.neon phpstan.neon.dist rector.php
-pun require --dev shipfastlabs/pun:^0.4.6 pestphp/pest-plugin-arch pestphp/pest-plugin-type-coverage laravel/pao
+# PHPStan stays below 2.4 for now: 2.4.0 (2026-12-04) changed an internal signature that
+# pest-plugin-type-coverage 5.1.1 calls, so every type-coverage run crashes. Remove the constraint once the
+# plugin supports 2.4 (docs/decisions/007-phpstan-below-2-4.md).
+pun require --dev shipfastlabs/pun:^0.4.6 pestphp/pest-plugin-arch pestphp/pest-plugin-type-coverage laravel/pao "phpstan/phpstan:<2.4"
 # Stricter Laravel defaults (strict models, immutable dates, no destructive commands in production, ...)
 pun require nunomaduro/essentials
 cat > pun.toml <<'TOML'

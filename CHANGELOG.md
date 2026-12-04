@@ -6,6 +6,7 @@ Pun runs the Composer scripts; Composer stays only for the Laravel installer.
 
 - `task check`, the sandbox, CI and `task dev` run the scripts with `pun composer run` (Pun 0.4.6 or later; `init` requires it).
 - `task composer` is gone: run a script with `task pun -- composer run <script>`.
+- PHPStan stays below 2.4 for now: 2.4.0 breaks `pest-plugin-type-coverage` 5.1.1 and with it `task init` ([007](docs/decisions/007-phpstan-below-2-4.md)).
 - Existing projects: `task pun -- update shipfastlabs/pun` for Pun 0.4.6, then apply the changes to `Taskfile.yaml`, `.devcontainer/` and `.github/workflows/ci.yml`.
 
 ## 0.2.0 - 2026-11-24

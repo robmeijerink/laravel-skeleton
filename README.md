@@ -308,6 +308,7 @@ The reasoning behind the setup is in [`docs/decisions/`](docs/decisions/):
 - [Template and `task init`](docs/decisions/003-template-and-init.md): why the template contains no Laravel code, and which upstream quirks `init` works around
 - [Stack choices](docs/decisions/004-stack-choices.md): PostgreSQL, Bun, FrankenPHP, and how versions stay current
 - [Pun](docs/decisions/005-pun.md): why Pun replaces Pint, Rector, Larastan and Composer
+- [PHPStan below 2.4](docs/decisions/007-phpstan-below-2-4.md): why PHPStan is constrained until Pest's type coverage supports 2.4
 
 ## License
 
