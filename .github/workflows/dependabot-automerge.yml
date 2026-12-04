@@ -1,8 +1,7 @@
 name: Dependabot auto-merge
 
-# Keeps maintenance near zero: Dependabot PRs (minor and patch, including the PHP minor in the
-# Dockerfiles) merge on their own as soon as the required checks are green. A red PR stays open for
-# you to look at; major versions always stay open.
+# Keeps maintenance near zero: Dependabot PRs (minor and patch) merge on their own as soon as the
+# required checks are green. A red PR stays open for you to look at; major versions always stay open.
 #
 # Needs: repo setting "Allow auto-merge", and a branch protection rule or ruleset on main that
 # requires the checks. Without one, `gh pr merge --auto` merges immediately, before CI has even

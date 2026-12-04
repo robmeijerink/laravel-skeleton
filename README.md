@@ -96,7 +96,7 @@ If something goes wrong halfway, `init` stops and tells you how to undo the part
 
 | | |
 | :--- | :--- |
-| **PHP 8.5** | In a Docker image with Pun, Composer (for the Laravel installer) and the extensions `pdo_pgsql`, `intl`, `zip`, `bcmath`, `pcntl`, `redis` and `opcache`. The PHP version is the only version that is pinned; Dependabot proposes upgrades. |
+| **PHP 8.5** | On [FrankenPHP](https://frankenphp.dev) in development and production, the same image, with Pun, Composer (for the Laravel installer) and the extensions `pdo_pgsql`, `intl`, `zip`, `bcmath`, `pcntl`, `redis` and `opcache`. The PHP version is the only version that is pinned; you change it by hand in both Dockerfiles. |
 | **PostgreSQL 18** | For development and tests. Tests use a separate `testing` database, so they never touch your development data. |
 | **Bun** | Replaces Node and npm: installs the frontend packages and runs Vite. |
 | **Redis** | Optional, via `--redis` |
@@ -183,7 +183,7 @@ The quality checks are also Composer scripts, which Pun runs (`task pun -- compo
 
 | Service | Address | |
 | :--- | :--- | :--- |
-| Laravel | http://localhost:8000 | `php artisan serve`, the queue worker, the log viewer and Vite, together |
+| Laravel | http://localhost:8000 | FrankenPHP (as in production), the queue worker, the log viewer and Vite, together |
 | Vite | http://localhost:5173 | Hot reloading for the frontend |
 | PostgreSQL | `postgres:5432`, from the containers only | Database `app`, user `app`, password `secret`. Open a database shell with `task artisan -- db`. |
 | Mailpit | http://localhost:8025 | Only with `--mailpit` |
@@ -245,7 +245,7 @@ docker volume create --driver local --opt type=none --opt o=bind --opt device=$H
 
 ## Keeping projects up to date
 
-Dependabot checks every week for updates to PHP, the Composer packages (including Pun itself), the Bun packages and the GitHub Actions. A new PHP version arrives as a pull request for the development image only: Dependabot cannot read the FrankenPHP tag of the production image. CI then fails with a message that tells you which line to change in `Dockerfile`; change it in the pull request and the checks go green.
+Dependabot checks every week for updates to the Composer packages (including Pun itself), the Bun packages, the Docker images and the GitHub Actions. It does not read the PHP version from the FrankenPHP tag, so you change that by hand in both Dockerfiles; CI fails with a message when they differ.
 
 A workflow merges minor and patch updates automatically once all required checks pass. Major updates, and any update with failing checks, stay open for you to review. To make this work, set up each repository once:
 
@@ -264,7 +264,7 @@ To release the template, add a section for the version to `CHANGELOG.md`, merge 
 ## Customising
 
 - **Ports.** Change them in `.devcontainer/docker-compose.yml`.
-- **PHP version.** Change the `FROM` line in both `.devcontainer/Dockerfile` and `Dockerfile`, or wait for Dependabot. CI checks that both use the same version.
+- **PHP version.** Change the first `FROM` line in both `.devcontainer/Dockerfile` and `Dockerfile`. CI checks that both use the same version.
 - **Essentials.** Publish its configuration with `task artisan -- vendor:publish --tag=essentials-config` and switch features off in `config/essentials.php`.
 - **Quality rules.** Pun's format, lint and analysis rules are in `pun.toml` ([reference](https://punphp.com/docs/configuration/pun-toml)), the architecture rules in `tests/Unit/ArchTest.php`.
 - **Extra services.** Add them to `.devcontainer/docker-compose.yml`, for example a search engine or object storage.
@@ -308,6 +308,7 @@ The reasoning behind the setup is in [`docs/decisions/`](docs/decisions/):
 - [Template and `task init`](docs/decisions/003-template-and-init.md): why the template contains no Laravel code, and which upstream quirks `init` works around
 - [Stack choices](docs/decisions/004-stack-choices.md): PostgreSQL, Bun, FrankenPHP, and how versions stay current
 - [Pun](docs/decisions/005-pun.md): why Pun replaces Pint, Rector, Larastan and Composer
+- [Development on FrankenPHP](docs/decisions/006-dev-on-frankenphp.md): why development runs on the production image and server
 - [PHPStan below 2.4](docs/decisions/007-phpstan-below-2-4.md): why PHPStan is constrained until Pest's type coverage supports 2.4
 
 ## License

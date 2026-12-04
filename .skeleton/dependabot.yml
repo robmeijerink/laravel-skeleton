@@ -1,9 +1,7 @@
 version: 2
 updates:
-  # PHP minor in the dev image (ARG PHP_VERSION) and the production image: a bump PR shows in CI
-  # whether the new PHP works, so nobody has to remember to look.
-  # Dependabot reads the PHP version from .devcontainer/Dockerfile only: the FrankenPHP tag in Dockerfile
-  # (1-php8.5-trixie) is not recognised. CI fails until you update that line by hand in the PR.
+  # The images of both Dockerfiles. Dependabot does not read the PHP minor from the FrankenPHP tag
+  # (1-php8.5-trixie): change it by hand in both files, CI checks that they match.
   - package-ecosystem: docker
     directories: ["/", "/.devcontainer"]
     schedule:

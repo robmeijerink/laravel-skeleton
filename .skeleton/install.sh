@@ -190,6 +190,17 @@ php -r '
 
 # ---- 8. Bun instead of npm in the scripts the installer wrote ---------------------------------
 sed -i 's/npm run /bun run /g; s/npm install/bun install/g; s/npx /bunx /g' composer.json
+# FrankenPHP serves the app, as in production (docs/decisions/006-dev-on-frankenphp.md). `php artisan dev`
+# (the kits' `dev` script) runs a `server` process, `php artisan serve` by default; registering a command
+# with that name replaces it. SERVER_NAME (docker-compose.yml) sets the port.
+php -r '
+  $file = "app/Providers/AppServiceProvider.php";
+  $code = file_get_contents($file);
+  $code = str_replace("use Illuminate\\Support\\ServiceProvider;", "use Illuminate\\Foundation\\DevCommands;\nuse Illuminate\\Support\\ServiceProvider;", $code, $uses);
+  $code = preg_replace("/(public function boot\(\): void\s*\{)/", "$1\n        // FrankenPHP with the Caddyfile of the image, like production, instead of `artisan serve` in `php artisan dev`\n        DevCommands::register(\"frankenphp run --config /etc/caddy/Caddyfile\", \"server\");\n", $code, 1, $boots);
+  if ($uses !== 1 || $boots !== 1) { fwrite(STDERR, "AppServiceProvider: could not register FrankenPHP for `php artisan dev`\n"); exit(1); }
+  file_put_contents($file, $code);
+'
 bash .skeleton/patch-vite.sh
 
 # ---- 9. Secrets out of the agent's reach: .env lives in .secrets/ and is symlinked ------------

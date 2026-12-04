@@ -137,7 +137,7 @@ docker volume create --driver local --opt type=none --opt o=bind --opt device=$H
 
 ## Keeping it up to date
 
-Dependabot checks every week for updates to PHP, the Composer packages (including Pun itself), the Bun packages and the GitHub Actions. A new PHP version arrives as a pull request for the development image only: Dependabot cannot read the FrankenPHP tag of the production image. CI then fails with a message that tells you which line to change in `Dockerfile`; change it in the pull request and the checks go green. Minor and patch updates merge themselves once CI passes; major updates and failing updates wait for you.
+Dependabot checks every week for updates to the Composer packages (including Pun itself), the Bun packages, the Docker images and the GitHub Actions. It does not read the PHP version from the FrankenPHP tag, so you change that by hand in both Dockerfiles; CI fails with a message when they differ. Minor and patch updates merge themselves once CI passes; major updates and failing updates wait for you.
 
 For this to work, set up the repository once:
 

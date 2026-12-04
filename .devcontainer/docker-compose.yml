@@ -7,8 +7,8 @@ services:
     # Forward signals so `docker compose stop` is instant instead of a 10s SIGKILL
     init: true
     environment:
-      # `php artisan serve` must listen on all interfaces inside the container
-      SERVER_HOST: 0.0.0.0
+      # The address of the FrankenPHP server that `task dev` starts, with the image's Caddyfile like in production
+      SERVER_NAME: ":8000"
       # File events from the host don't reach the container on every setup (verified on macOS with
       # Colima), so Vite's watcher polls for changes; without this, hot reload misses edits made in your editor
       CHOKIDAR_USEPOLLING: "true"
@@ -31,7 +31,7 @@ services:
       # Native binaries (Tailwind, Rollup, ...) must be built for Linux, and a volume is much
       # faster than a bind mount on macOS. The host never runs them.
       - node_modules:/app/node_modules
-    # The `dev` Composer script (from the Laravel app), run by the project's Pun: serve, queue, logs and Vite together
+    # The `dev` Composer script (from the Laravel app), run by the project's Pun: FrankenPHP, queue, logs and Vite together
     command: vendor/bin/pun composer run dev
     # Bound to localhost only
     ports:

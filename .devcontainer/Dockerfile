@@ -1,20 +1,20 @@
 # syntax=docker/dockerfile:1
 
-# Dev image for the app and (as base) for the agent sandbox.
+# Dev image for the app and (as base) for the agent sandbox. The same FrankenPHP image as production
+# (Dockerfile), so the tests, the tools and `task dev` run on the PHP build and the web server that
+# production uses (docs/decisions/006-dev-on-frankenphp.md).
 # The PHP minor is the one thing that is pinned (see docs/decisions/004-stack-choices.md): the newest
 # PHP minor is often not supported by extensions and packages for months, so a floating tag breaks.
-# Dependabot proposes the bump (it can't see through an ARG, hence the literal tag); CI shows whether
-# it works. Everything else (Composer, Bun, Pun, the installer) is unpinned and follows the latest
-# release on `task build:dev`.
-FROM php:8.5-cli-trixie
+# Change it by hand, here and in Dockerfile (CI checks that they match). Everything else (Composer,
+# Bun, Pun, the installer) is unpinned and follows the latest release on `task build:dev`.
+FROM dunglas/frankenphp:1-php8.5-trixie
 
-# git/unzip: Composer; rsync: `task init`; postgresql-client: `artisan db` and dumps
-RUN apt-get update && apt-get install -y --no-install-recommends git unzip rsync postgresql-client \
+# curl: Pun's installer; git/unzip: Composer; rsync: `task init`; postgresql-client: `artisan db` and dumps
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates git unzip rsync postgresql-client \
     && rm -rf /var/lib/apt/lists/*
 
-# Extensions for Laravel on Postgres (redis is used when you opt in to Redis); pcov measures code
+# The extensions of the production image (redis is used when you opt in to Redis); pcov measures code
 # coverage for `task test -- --coverage` and only in this dev image, never in production
-COPY --from=ghcr.io/mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
 RUN install-php-extensions pdo_pgsql intl zip bcmath pcntl redis opcache pcov
 
 # Pest's type coverage runs PHPStan inside the PHP process, and the CLI default of 128M is too little
