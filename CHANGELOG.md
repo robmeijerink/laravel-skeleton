@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 - 2026-12-04
 
-Pun runs the Composer scripts; Composer stays only for the Laravel installer.
+Pun runs the Composer scripts, and development runs on FrankenPHP like production. Composer stays only for the Laravel installer.
 
 - `task check`, the sandbox, CI and `task dev` run the scripts with `pun composer run` (Pun 0.4.6 or later; `init` requires it).
 - `task composer` is gone: run a script with `task pun -- composer run <script>`.

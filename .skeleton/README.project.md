@@ -5,10 +5,11 @@ A Laravel application on PostgreSQL, created from [laravel-skeleton](https://git
 ## Getting started
 
 ```bash
+task artisan -- migrate
 task dev
 ```
 
-This starts Laravel, a queue worker, the log viewer and Vite with hot reloading. Open http://localhost:8000. The first run takes a moment while Docker builds the image.
+`migrate` creates the database tables (without them the queue worker and the pages fail). `task dev` starts Laravel, a queue worker, the log viewer and Vite with hot reloading; open http://localhost:8000. The first run takes a moment while Docker builds the image.
 
 Run `task` on its own for a searchable menu of all commands (needs [fzf](https://github.com/junegunn/fzf)).
 

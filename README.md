@@ -38,8 +38,9 @@ PHP, Pun, Composer, Node and Bun are not needed on your machine. Keep projects i
 1. Click **Use this template** on GitHub and clone the new repository.
 2. Run `task init` and answer the questions.
 3. Run `task check` to confirm everything works.
-4. Run `task dev` and open http://localhost:8000.
-5. Set up the GitHub repository as described in [Keeping projects up to date](#keeping-projects-up-to-date).
+4. Run `task artisan -- migrate` to create the database tables.
+5. Run `task dev` and open http://localhost:8000.
+6. Set up the GitHub repository as described in [Keeping projects up to date](#keeping-projects-up-to-date).
 
 `task init` takes a few minutes. When it finishes, this README is replaced by a shorter README for your project.
 

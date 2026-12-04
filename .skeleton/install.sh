@@ -270,4 +270,4 @@ sed -i "s/__NAME__/$NAME/g" README.md
 # The template's MIT LICENSE is not the project's: pick your own (the Laravel app itself is MIT in composer.json)
 # The template's changelog and release workflow are about the template, not the project
 rm -rf .skeleton .github/workflows/skeleton-smoke.yml .github/workflows/release.yml CHANGELOG.md LICENSE
-echo "Done. Next: task check, then task dev"
+echo "Done. Next: task check, task artisan -- migrate, then task dev"
