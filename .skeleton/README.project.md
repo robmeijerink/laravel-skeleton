@@ -9,7 +9,7 @@ task artisan -- migrate
 task dev
 ```
 
-`migrate` creates the database tables (without them the queue worker and the pages fail). `task dev` starts Laravel, a queue worker, the log viewer and Vite with hot reloading; open http://localhost:8000. The first run takes a moment while Docker builds the image.
+`migrate` creates the database tables (without them the queue worker and the pages fail). `task dev` starts Laravel, a queue worker, the log viewer and Vite with hot reloading; open https://localhost (run `task trust` once first, see [HTTPS in development](#development-environment)). The first run takes a moment while Docker builds the image.
 
 Run `task` on its own for a searchable menu of all commands (needs [fzf](https://github.com/junegunn/fzf)).
 
@@ -19,7 +19,8 @@ Arguments for the underlying tool go after `--`.
 
 | Command | What it does |
 | :--- | :--- |
-| `task dev` | Start the app at http://localhost:8000 |
+| `task dev` | Start the app at https://localhost |
+| `task trust` | Trust the HTTPS certificate of `task dev`, once for all projects |
 | `task down` | Stop the containers |
 | `task check` | Run Pun (format, lint, analysis), the frontend checks, the tests and the type-coverage check. Run this before every commit. |
 | `task test` | Run the tests, for example `task test -- --filter=UserTest` |
@@ -37,11 +38,13 @@ Arguments for the underlying tool go after `--`.
 
 | Service | Address | |
 | :--- | :--- | :--- |
-| Laravel | http://localhost:8000 | The app, a queue worker, the log viewer and Vite, together |
+| Laravel | https://localhost | The app with HTTPS, HTTP/2 and HTTP/3, a queue worker, the log viewer and Vite, together |
 | Vite | http://localhost:5173 | Hot reloading for the frontend |
 | PostgreSQL | `postgres:5432`, from the containers only | Database `app`, user `app`, password `secret`. Open a database shell with `task artisan -- db`. |
 
 Mailpit (http://localhost:8025) and Redis (`localhost:6379`) are there too if you chose them during setup. All ports are only reachable from your own machine; change them in `.devcontainer/docker-compose.yml`. PostgreSQL is not published, so it never clashes with another project's database; add a `ports:` entry to the `postgres` service to connect a database tool.
+
+**HTTPS.** Caddy makes the certificate for `localhost` itself, from its own local CA, and serves HTTP/2 and HTTP/3 too. Run `task trust` once to trust that CA (on macOS it adds it to the system keychain; Firefox keeps its own list and needs `security.enterprise_roots.enabled` in `about:config`). The CA lives in the Docker volume `php_caddy`, shared by every project made from this template, so you do this once per machine. Port 443 is bound on `127.0.0.1`, so one project runs `task dev` at a time.
 
 **Hot reload.** Vite checks for changed files every 300 ms instead of waiting for file events, which do not always reach the container. Change the interval with `CHOKIDAR_INTERVAL` in `.devcontainer/docker-compose.yml`.
 

@@ -39,8 +39,9 @@ PHP, Pun, Composer, Node and Bun are not needed on your machine. Keep projects i
 2. Run `task init` and answer the questions.
 3. Run `task check` to confirm everything works.
 4. Run `task artisan -- migrate` to create the database tables.
-5. Run `task dev` and open http://localhost:8000.
-6. Set up the GitHub repository as described in [Keeping projects up to date](#keeping-projects-up-to-date).
+5. Run `task trust` once to trust the local HTTPS certificate (it asks for your password on macOS).
+6. Run `task dev` and open https://localhost.
+7. Set up the GitHub repository as described in [Keeping projects up to date](#keeping-projects-up-to-date).
 
 `task init` takes a few minutes. When it finishes, this README is replaced by a shorter README for your project.
 
@@ -154,7 +155,7 @@ Run `task` without arguments for a searchable menu (needs fzf). Arguments for th
 | Command | What it does |
 | :--- | :--- |
 | `task init` | Create the Laravel app (only in the template; removed afterwards) |
-| `task dev` | Start Laravel, a queue worker, the log viewer and Vite with hot reloading on http://localhost:8000 |
+| `task dev` | Start Laravel, a queue worker, the log viewer and Vite with hot reloading on https://localhost |
 | `task down` | Stop the containers |
 | `task check` | Run Pun (format, lint, analysis), the frontend checks, the tests and the type-coverage check. Run this before every commit. |
 | `task test` | Run the tests, for example `task test -- --filter=UserTest` |
@@ -162,6 +163,7 @@ Run `task` without arguments for a searchable menu (needs fzf). Arguments for th
 | `task artisan -- <command>` | Run Artisan, for example `task artisan -- make:model Post -m` |
 | `task pun -- <command>` | Run Pun, for example `task pun -- require spatie/laravel-data` to add a package, or `task pun -- composer run qa` to run a Composer script |
 | `task bun -- <command>` | Run Bun, for example `task bun -- add -d vitest` |
+| `task trust` | Trust the HTTPS certificate of `task dev`, once for all projects |
 | `task shell` | Open a shell in the app container |
 | `task agent` | Start Claude Code in the sandbox; Claude's own flags go after `--` |
 | `task agent:update` | Rebuild the sandbox with the latest Claude Code |
@@ -184,7 +186,7 @@ The quality checks are also Composer scripts, which Pun runs (`task pun -- compo
 
 | Service | Address | |
 | :--- | :--- | :--- |
-| Laravel | http://localhost:8000 | FrankenPHP (as in production), the queue worker, the log viewer and Vite, together |
+| Laravel | https://localhost | FrankenPHP (as in production) with HTTPS, HTTP/2 and HTTP/3, the queue worker, the log viewer and Vite, together |
 | Vite | http://localhost:5173 | Hot reloading for the frontend |
 | PostgreSQL | `postgres:5432`, from the containers only | Database `app`, user `app`, password `secret`. Open a database shell with `task artisan -- db`. |
 | Mailpit | http://localhost:8025 | Only with `--mailpit` |
@@ -192,7 +194,9 @@ The quality checks are also Composer scripts, which Pun runs (`task pun -- compo
 
 PostgreSQL is not published on your machine, so it never clashes with the database of another project. To connect a database tool, add a `ports:` entry to the `postgres` service in `.devcontainer/docker-compose.yml`.
 
-The Composer, Pun and Bun download caches are shared between all projects in the Docker volumes `php_composer` (Pun's store is in its `pun` folder) and `bun_cache`. Remove them with `docker volume rm php_composer bun_cache` to start fresh.
+The Composer, Pun and Bun download caches are shared between all projects in the Docker volumes `php_composer` (Pun's store is in its `pun` folder) and `bun_cache`. Remove them with `docker volume rm php_composer bun_cache` to start fresh. The volume `php_caddy` holds the local certificate authority for `https://localhost`; if you remove it, run `task trust` again.
+
+**HTTPS in development.** Caddy makes the certificate for `localhost` itself, from its own local CA, and serves HTTP/2 and HTTP/3 too. Run `task trust` once to trust that CA (on macOS it adds it to the system keychain; Firefox keeps its own list and needs `security.enterprise_roots.enabled` in `about:config`). Port 443 is bound on `127.0.0.1`, so one project runs `task dev` at a time.
 
 **Hot reload.** Vite checks for changed files every 300 ms instead of waiting for file events, because file events from your editor do not always reach the container (they do not on macOS with Colima). Change the interval with `CHOKIDAR_INTERVAL` in `.devcontainer/docker-compose.yml`.
 
@@ -311,6 +315,7 @@ The reasoning behind the setup is in [`docs/decisions/`](docs/decisions/):
 - [Pun](docs/decisions/005-pun.md): why Pun replaces Pint, Rector, Larastan and Composer
 - [Development on FrankenPHP](docs/decisions/006-dev-on-frankenphp.md): why development runs on the production image and server
 - [PHPStan below 2.4](docs/decisions/007-phpstan-below-2-4.md): why PHPStan is constrained until Pest's type coverage supports 2.4
+- [Local HTTPS](docs/decisions/008-local-https.md): why development serves HTTPS with Caddy's own CA while production stays plain HTTP
 
 ## License
 

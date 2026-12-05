@@ -40,13 +40,14 @@ tasks:
         fi
 
   volumes:
-    desc: Create the Composer and Bun cache volumes shared by all projects
+    desc: Create the Composer, Bun and Caddy volumes shared by all projects
     internal: true
     silent: true
     run: once
     cmds:
       - docker volume create php_composer > /dev/null
       - docker volume create bun_cache > /dev/null
+      - docker volume create php_caddy > /dev/null
 
   # >>> skeleton
   init:
@@ -142,6 +143,23 @@ tasks:
       # The project's locked Pun once vendor/ exists; the image's Pun installs a fresh clone
       - >-
         {{.APP}} sh -c '[ -x vendor/bin/pun ] && exec vendor/bin/pun "$@" || exec pun "$@"' pun {{.CLI_ARGS}}
+
+  trust:
+    desc: Trust the HTTPS certificate of `task dev` (once for all projects; macOS asks for your password)
+    deps: [volumes]
+    cmds:
+      # Caddy's local root CA lives in the shared php_caddy volume and lasts ten years. It exists after the
+      # first start; when it does not yet, the server is started for a moment to create it.
+      - |
+        crt=$(mktemp -t caddy-local-root.XXXXXX)
+        {{.COMPOSE}} run --rm -T app sh -c 'f=/data/caddy/pki/authorities/local/root.crt; [ -f "$f" ] || timeout 8 frankenphp run --config /etc/caddy/Caddyfile > /dev/null 2>&1; cat "$f"' > "$crt"
+        if [ "$(uname -s)" = Darwin ]; then
+          sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain "$crt"
+          rm -f "$crt"
+          echo "Trusted. Restart your browser if it still shows a warning."
+        else
+          echo "Trust this certificate in your system or browser: $crt"
+        fi
 
   bun:
     desc: Run any Bun command (task bun -- add -d vitest)

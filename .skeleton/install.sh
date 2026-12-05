@@ -45,7 +45,7 @@ fi
 # ---- 4. Database, Postgres in Compose; tests on their own database ----------------------------
 for f in .env .env.example; do
   setenv "$f" APP_NAME "$NAME"
-  setenv "$f" APP_URL http://localhost:8000
+  setenv "$f" APP_URL https://localhost
   setenv "$f" DB_CONNECTION pgsql
   setenv "$f" DB_HOST postgres
   setenv "$f" DB_PORT 5432

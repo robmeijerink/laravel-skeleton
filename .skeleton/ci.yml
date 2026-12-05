@@ -32,7 +32,7 @@ jobs:
 
       # The same image, database and commands as `task check`, so CI and local runs can't drift apart
       - name: Create Cache Volumes
-        run: docker volume create php_composer && docker volume create bun_cache
+        run: docker volume create php_composer && docker volume create bun_cache && docker volume create php_caddy
 
       - name: Check
         run: |

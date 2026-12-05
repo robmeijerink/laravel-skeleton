@@ -7,8 +7,10 @@ services:
     # Forward signals so `docker compose stop` is instant instead of a 10s SIGKILL
     init: true
     environment:
-      # The address of the FrankenPHP server that `task dev` starts, with the image's Caddyfile like in production
-      SERVER_NAME: ":8000"
+      # The address of the FrankenPHP server that `task dev` starts, with the image's Caddyfile like in production.
+      # A name like `localhost` makes Caddy serve HTTPS (and HTTP/2 and HTTP/3) with a certificate from its own
+      # local CA; production serves plain HTTP behind a proxy (docs/decisions/008-local-https.md)
+      SERVER_NAME: localhost
       # File events from the host don't reach the container on every setup (verified on macOS with
       # Colima), so Vite's watcher polls for changes; without this, hot reload misses edits made in your editor
       CHOKIDAR_USEPOLLING: "true"
@@ -28,14 +30,17 @@ services:
       # Composer and Bun caches are shared by all projects (like a local ~/.composer and ~/.bun)
       - composer_cache:/composer/cache
       - bun_cache:/root/.bun/install/cache
+      # Caddy's local CA and certificates: shared by all projects, so the CA is trusted once (`task trust`)
+      - caddy_data:/data
       # Native binaries (Tailwind, Rollup, ...) must be built for Linux, and a volume is much
       # faster than a bind mount on macOS. The host never runs them.
       - node_modules:/app/node_modules
     # The `dev` Composer script (from the Laravel app), run by the project's Pun: FrankenPHP, queue, logs and Vite together
     command: vendor/bin/pun composer run dev
-    # Bound to localhost only
+    # Bound to localhost only. 443 on TCP is HTTPS (HTTP/1.1 and HTTP/2), on UDP HTTP/3
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:443:443"
+      - "127.0.0.1:443:443/udp"
       - "127.0.0.1:5173:5173"
     depends_on:
       postgres:
@@ -145,6 +150,9 @@ volumes:
     external: true
   bun_cache:
     name: bun_cache
+    external: true
+  caddy_data:
+    name: php_caddy
     external: true
   node_modules:
   postgres:

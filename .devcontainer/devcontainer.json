@@ -2,7 +2,7 @@
   "name": "laravel-skeleton",
   "dockerComposeFile": "docker-compose.yml",
   "service": "app",
-  "initializeCommand": "docker volume create php_composer && docker volume create bun_cache",
+  "initializeCommand": "docker volume create php_composer && docker volume create bun_cache && docker volume create php_caddy",
   "workspaceFolder": "/app",
   "customizations": {
     "vscode": {
