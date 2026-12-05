@@ -45,6 +45,8 @@ ENV SERVER_NAME=:8080
 ENV TRUSTED_PROXIES=*
 # Logs go to stderr, where `docker logs` and `kubectl logs` read them
 ENV LOG_CHANNEL=stderr
+# No admin API on localhost:2019: an image that never changes has nothing to reload
+ENV CADDY_GLOBAL_OPTIONS='admin off'
 # Vite file names contain a hash, so a browser may keep /build/ for a year. The image's Caddyfile has a hook for this.
 ENV CADDY_SERVER_EXTRA_DIRECTIVES='header /build/* Cache-Control "public, max-age=31536000, immutable"'
 RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \

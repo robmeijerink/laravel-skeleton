@@ -217,6 +217,8 @@ return [
     'proxies' => env('TRUSTED_PROXIES'),
 ];
 PHP
+# Documented, not set: an empty value would count as a proxy address
+printf '\n# Proxies whose X-Forwarded-* headers are trusted, comma separated, or * for the one that calls.\n# The production image sets *; leave it unset in development.\n# TRUSTED_PROXIES=\n' >> .env.example
 
 # ---- 9. Secrets out of the agent's reach: .env lives in .secrets/ and is symlinked ------------
 mkdir -p .secrets

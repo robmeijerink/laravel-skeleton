@@ -2,18 +2,30 @@
 
 ## 0.4.0 - 2026-12-05
 
-Development serves HTTPS, with HTTP/2 and HTTP/3.
+Development serves HTTPS with HTTP/2 and HTTP/3, runs on the same PHP settings as production, and the production image gets defaults for running behind an ingress.
+
+### Development
 
 - `task dev` serves `https://localhost` (HTTP/1.1, HTTP/2 and HTTP/3 on port 443) instead of `http://localhost:8000`, with a certificate from Caddy's own local CA ([008](docs/decisions/008-local-https.md)). Run `task trust` once to trust it; the CA is shared by all projects and valid for ten years.
-- The smoke test starts the development server after `init` and checks `https://localhost/up` (HTTP/2, HTTP/3 advertised), Vite and the exported certificate.
+- `init` sets `APP_URL=https://localhost`.
 - Claude Code is not allowed to run `task trust`, because it changes the trusted certificates of your system.
-- The production image trusts the proxy in front of it: `init` writes `config/trustedproxy.php` (reads `TRUSTED_PROXIES`) and the image sets `TRUSTED_PROXIES=*`, so Laravel sees `https` and the client address behind an ingress. Narrow it with the same variable ([009](docs/decisions/009-production-defaults.md)).
-- The production image logs to stderr (`LOG_CHANNEL=stderr`), turns off OPcache's file checks with a larger cache, and serves `/build/` with a one-year `Cache-Control`.
+- The dev image uses `php.ini-development`, like production uses `php.ini-production`: without a `php.ini` development filled `$_ENV` (`variables_order=EGPCS`) and production did not.
 - In development an edit to a PHP file shows on the next request (`opcache.revalidate_freq=0`) instead of within two seconds.
-- The smoke test and the project's CI assert these production defaults.
+
+### Production image
+
+Production still serves plain HTTP on 8080 behind an ingress or load balancer that ends TLS.
+
+- The image trusts the proxy in front of it: `init` writes `config/trustedproxy.php` (reads `TRUSTED_PROXIES`) and the image sets `TRUSTED_PROXIES=*`, so Laravel sees `https` and the client address behind an ingress. Narrow it with the same variable ([009](docs/decisions/009-production-defaults.md)).
+- The image logs to stderr (`LOG_CHANNEL=stderr`), turns off OPcache's file checks with a larger cache, and serves `/build/` with a one-year `Cache-Control`.
+- Caddy's admin endpoint on `localhost:2019` is off (`admin off`).
+- The READMEs describe running the image on Kubernetes (probes, workers, threads, read-only filesystem, replicas) and point to the steps for adopting Octane's worker mode per project (ADR 004). The deploy notes mention `storage:link`.
 - `.dockerignore` skips `storage/inertia-devtools`, which the dev server creates as root: on Linux `task build` could no longer read it after `task dev`.
-- `init` sets `APP_URL=https://localhost`. Production still serves plain HTTP on 8080 behind a proxy.
-- Existing projects: in `.devcontainer/docker-compose.yml` set `SERVER_NAME: localhost`, publish `127.0.0.1:443:443` and `127.0.0.1:443:443/udp` instead of 8000, mount the volume `php_caddy` at `/data`, add the `task trust` task, and set `APP_URL=https://localhost`.
+
+### CI
+
+- The smoke test starts the development server after `init` and checks `https://localhost/up` (HTTP/2, HTTP/3 advertised), Vite and the exported certificate.
+- The smoke test and the project's CI assert these production defaults.
 
 ## 0.3.0 - 2026-12-04
 

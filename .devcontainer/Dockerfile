@@ -17,6 +17,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certifi
 # coverage for `task test -- --coverage` and only in this dev image, never in production
 RUN install-php-extensions pdo_pgsql intl zip bcmath pcntl redis opcache pcov
 
+# The official development settings, as production starts from php.ini-production (docs/decisions/009-production-defaults.md).
+# Without a php.ini PHP uses its built-in defaults, which among other things fill $_ENV (variables_order EGPCS)
+# where both official files do not.
+RUN cp "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini"
+
 # Pest's type coverage runs PHPStan inside the PHP process, and the CLI default of 128M is too little
 RUN echo "memory_limit=1G" > "$PHP_INI_DIR/conf.d/zz-memory.ini"
 

@@ -72,6 +72,7 @@ jobs:
           docker exec app-smoke php -r 'exit(ini_get("opcache.validate_timestamps") === "0" ? 0 : 1);' || { echo "OPcache still checks the file timestamps"; exit 1; }
           [ "$(docker exec app-smoke printenv TRUSTED_PROXIES)" = "*" ] || { echo "TRUSTED_PROXIES is not set to *"; exit 1; }
           [ "$(docker exec app-smoke printenv LOG_CHANNEL)" = "stderr" ] || { echo "LOG_CHANNEL is not stderr"; exit 1; }
+          docker exec app-smoke php -r 'exit(@fsockopen("127.0.0.1", 2019) ? 1 : 0);' || { echo "the Caddy admin endpoint listens on 2019"; exit 1; }
           asset=$(docker exec app-smoke sh -c 'ls public/build/assets 2> /dev/null | head -1')
           if [ -n "$asset" ]; then
             curl -fsSI "http://localhost:8080/build/assets/$asset" | grep -qi '^cache-control: public, max-age=31536000, immutable' || { echo "assets in /build/ have no long Cache-Control"; exit 1; }
@@ -109,10 +110,12 @@ jobs:
           fi
           $dev run --rm -T app cat /data/caddy/pki/authorities/local/root.crt > "$RUNNER_TEMP/root.crt"
           curl -fsS --cacert "$RUNNER_TEMP/root.crt" -o /dev/null https://localhost/up || { echo "the exported root certificate does not verify https://localhost"; fail; }
-          # An edit to a PHP file shows on the very next request (opcache.revalidate_freq=0 in the dev image)
-          printf '<?php echo "v1";' > public/opcache-check.php; sleep 1
-          [ "$(curl -ksS https://localhost/opcache-check.php)" = v1 ] || { echo "public/opcache-check.php did not answer v1"; rm -f public/opcache-check.php; fail; }
-          sleep 1.5; printf '<?php echo "v2";' > public/opcache-check.php
-          [ "$(curl -ksS https://localhost/opcache-check.php)" = v2 ] || { echo "an edit to a PHP file did not show on the next request"; rm -f public/opcache-check.php; fail; }
-          rm -f public/opcache-check.php
+          [ "$($dev exec -T app php -r 'echo ini_get("variables_order");')" = GPCS ] || { echo "the dev image does not use php.ini-development (variables_order is not GPCS)"; fail; }
+          # An edit to a PHP file shows on the very next request (opcache.revalidate_freq=0 in the dev image).
+          # The file is written from the container: `init` ran there as root, so public/ is not writable on the runner.
+          $dev exec -T app sh -c "echo '<?php echo 1;' > public/opcache-check.php"; sleep 1
+          [ "$(curl -ksS https://localhost/opcache-check.php)" = 1 ] || { echo "public/opcache-check.php did not answer 1"; fail; }
+          sleep 1.5; $dev exec -T app sh -c "echo '<?php echo 2;' > public/opcache-check.php"
+          [ "$(curl -ksS https://localhost/opcache-check.php)" = 2 ] || { echo "an edit to a PHP file did not show on the next request"; fail; }
+          $dev exec -T app rm -f public/opcache-check.php
           $dev down -v > /dev/null 2>&1
