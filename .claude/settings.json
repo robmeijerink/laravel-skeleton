@@ -24,6 +24,7 @@
       "Bash(npm:*)",
       "Bash(npx:*)",
       "Bash(task dev:*)",
+      "Bash(task trust:*)",
       "Read(**/.env)",
       "Read(**/.env.*)",
       "Read(**/*.env)"

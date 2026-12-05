@@ -1,10 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 - 2026-12-05
 
-Development serves HTTPS.
+Development serves HTTPS, with HTTP/2 and HTTP/3.
 
 - `task dev` serves `https://localhost` (HTTP/1.1, HTTP/2 and HTTP/3 on port 443) instead of `http://localhost:8000`, with a certificate from Caddy's own local CA ([008](docs/decisions/008-local-https.md)). Run `task trust` once to trust it; the CA is shared by all projects and valid for ten years.
+- The smoke test starts the development server after `init` and checks `https://localhost/up` (HTTP/2, HTTP/3 advertised), Vite and the exported certificate.
+- Claude Code is not allowed to run `task trust`, because it changes the trusted certificates of your system.
 - `init` sets `APP_URL=https://localhost`. Production still serves plain HTTP on 8080 behind a proxy.
 - Existing projects: in `.devcontainer/docker-compose.yml` set `SERVER_NAME: localhost`, publish `127.0.0.1:443:443` and `127.0.0.1:443:443/udp` instead of 8000, mount the volume `php_caddy` at `/data`, add the `task trust` task, and set `APP_URL=https://localhost`.
 

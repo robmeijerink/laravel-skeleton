@@ -19,7 +19,7 @@ This skeleton is set up so an agent works efficiently (few tokens) and the codeb
 * **Code the installer wrote** that violates max level is recorded once in `pun-baseline.toml`; new code gets no such allowance.
 
 ## 4. Manageability
-* **Shared permissions:** `.claude/settings.json` pre-approves `task` and read-only git commands, asks before adding dependencies, and blocks direct `php`, `pun`, `composer`, `bun` and `node` (the host has none, and `task` is the one supported entry point) and `task dev` (never exits). Personal overrides go in `.claude/settings.local.json` (git-ignored).
+* **Shared permissions:** `.claude/settings.json` pre-approves `task` and read-only git commands, asks before adding dependencies, and blocks direct `php`, `pun`, `composer`, `bun` and `node` (the host has none, and `task` is the one supported entry point), `task dev` (never exits) and `task trust` (it adds a certificate authority to the system keychain, which only a person should do). Personal overrides go in `.claude/settings.local.json` (git-ignored).
 * **Tests as specification:** have the agent write a failing test first. You review the test, which is shorter than the implementation.
 * **Small tasks, short sessions:** one feature per session, commit, then `/clear`.
 * **Decision records:** record each architecture decision as a short, numbered file in `docs/decisions/`, like this one.

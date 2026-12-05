@@ -59,6 +59,25 @@ jobs:
             if [ -f package.json ]; then bun install --frozen-lockfile && bun run build; fi
             vendor/bin/pun composer run qa:ci
           '
+      # The development server as `task dev` runs it, in the Compose project of the step above (its node_modules
+      # volume is installed): FrankenPHP on https://localhost (HTTP/2, HTTP/3 advertised), Vite when there is a
+      # frontend, and the root certificate that `task trust` exports must verify the connection (docs/decisions/008).
+      - name: Development server (HTTPS)
+        run: |
+          dev="docker compose -f .devcontainer/docker-compose.yml -p smoke-ci"
+          fail() { $dev logs app 2>&1 | tail -40; $dev down -v > /dev/null 2>&1; exit 1; }
+          $dev up -d app
+          for i in $(seq 1 40); do curl -ksS -o /dev/null https://localhost/up 2> /dev/null && break; sleep 3; done
+          curl -ksS --http2 -o /dev/null -D "$RUNNER_TEMP/headers.txt" https://localhost/up || fail
+          grep -q '^HTTP/2 200' "$RUNNER_TEMP/headers.txt" || { echo "expected HTTP/2 200 on https://localhost/up"; cat "$RUNNER_TEMP/headers.txt"; fail; }
+          grep -qi '^alt-svc: h3=' "$RUNNER_TEMP/headers.txt" || { echo "HTTP/3 is not advertised"; cat "$RUNNER_TEMP/headers.txt"; fail; }
+          if [ -f package.json ]; then
+            for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:5173/@vite/client 2> /dev/null && break; sleep 2; done
+            curl -fsS -o /dev/null http://localhost:5173/@vite/client || { echo "Vite does not answer on 5173"; fail; }
+          fi
+          $dev run --rm -T app cat /data/caddy/pki/authorities/local/root.crt > "$RUNNER_TEMP/root.crt"
+          curl -fsS --cacert "$RUNNER_TEMP/root.crt" -o /dev/null https://localhost/up || { echo "the exported root certificate does not verify https://localhost"; fail; }
+          $dev down -v > /dev/null 2>&1
       # Starts the production image: Laravel through FrankenPHP (`/up`) and a static file from Caddy, as the
       # unprivileged user. Building alone would not show a missing extension or a permission problem.
       - name: Production image

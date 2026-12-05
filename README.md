@@ -132,7 +132,7 @@ If something goes wrong halfway, `init` stops and tells you how to undo the part
 | | |
 | :--- | :--- |
 | `AGENTS.md` | Short instructions for any agent (Claude Code, Codex, Cursor): which commands to use and the house rules. `CLAUDE.md` points to it. |
-| `.claude/settings.json` | Permissions for Claude Code: `task` and read-only git commands are allowed, adding dependencies asks first, and direct `php`, `pun`, `composer`, `bun`, `node` and `npm` calls are blocked. |
+| `.claude/settings.json` | Permissions for Claude Code: `task` and read-only git commands are allowed, adding dependencies asks first, and direct `php`, `pun`, `composer`, `bun`, `node` and `npm` calls, `task dev` and `task trust` are blocked. |
 | `task agent` | Runs Claude Code in a sandbox container. See [Working with AI agents](#working-with-ai-agents). |
 
 ### Infrastructure
@@ -299,7 +299,10 @@ task init
 ```
 
 **A port is already in use.**
-Another project or program uses port 8000, 5173, 8025 or 6379. Stop it, or change the port in `.devcontainer/docker-compose.yml`.
+Another project or program uses port 443, 5173, 8025 or 6379. Only one project runs `task dev` at a time; stop the other one, or change the port in `.devcontainer/docker-compose.yml` (HTTP/3 only works on 443).
+
+**The browser warns about the certificate of https://localhost.**
+Run `task trust` once and restart the browser. The certificate authority is kept in the Docker volume `php_caddy`; if you removed that volume, run `task trust` again. Firefox keeps its own list: set `security.enterprise_roots.enabled` to `true` in `about:config`.
 
 **`task check` fails right after `init`.**
 The latest Laravel release has probably changed something this template relies on. The smoke test in the template repository will show the same failure; fix it in `.skeleton/` there.
