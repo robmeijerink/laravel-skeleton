@@ -16,6 +16,7 @@ storage/logs/*
 storage/framework/cache/data/*
 storage/framework/sessions/*
 storage/framework/views/*
+storage/inertia-devtools
 bootstrap/cache/*.php
 
 # Version control

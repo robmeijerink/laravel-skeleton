@@ -34,9 +34,19 @@ RUN pun composer dump-autoload --optimize --no-dev --classmap-authoritative \
 # Runtime stage: no Pun, no Bun, non-root.
 FROM base AS runtime
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+# The image never changes after the build, so OPcache does not check the files again, and it gets room for
+# the compiled code of a Laravel app with its packages (docs/decisions/009-production-defaults.md)
+RUN printf 'opcache.validate_timestamps=0\nopcache.memory_consumption=256\nopcache.interned_strings_buffer=32\nopcache.max_accelerated_files=20000\n' > "$PHP_INI_DIR/conf.d/zz-opcache.ini"
 COPY --from=build /app /app
 # Listen on an unprivileged port so the process can run as www-data (Caddy needs write access to /data and /config)
 ENV SERVER_NAME=:8080
+# An ingress or load balancer in front ends TLS: trust its X-Forwarded-* headers, so Laravel sees https and
+# the client address (config/trustedproxy.php reads this; set it to the address range of the ingress to be stricter)
+ENV TRUSTED_PROXIES=*
+# Logs go to stderr, where `docker logs` and `kubectl logs` read them
+ENV LOG_CHANNEL=stderr
+# Vite file names contain a hash, so a browser may keep /build/ for a year. The image's Caddyfile has a hook for this.
+ENV CADDY_SERVER_EXTRA_DIRECTIVES='header /build/* Cache-Control "public, max-age=31536000, immutable"'
 RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache /data/caddy /config/caddy
 USER www-data

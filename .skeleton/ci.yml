@@ -58,7 +58,28 @@ jobs:
       - name: Build and Start Image
         run: |
           docker build -t app-smoke .
-          docker run -d --name app-smoke -p 8080:8080 -e APP_ENV=production -e APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= app-smoke
+          docker run -d --name app-smoke -p 8080:8080 -e APP_ENV=production -e APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= -e SESSION_DRIVER=array -e CACHE_STORE=array app-smoke
           for i in $(seq 1 30); do curl -fsS http://localhost:8080/up > /dev/null 2>&1 && break; sleep 2; done
           curl -fsS http://localhost:8080/up > /dev/null || { docker logs app-smoke; exit 1; }
           curl -fsS http://localhost:8080/robots.txt > /dev/null || { docker logs app-smoke; exit 1; }
+          # The production defaults (docs/decisions/009-production-defaults.md)
+          docker exec app-smoke php -r 'exit(ini_get("opcache.validate_timestamps") === "0" ? 0 : 1);' || { echo "OPcache still checks the file timestamps"; exit 1; }
+          [ "$(docker exec app-smoke printenv TRUSTED_PROXIES)" = "*" ] || { echo "TRUSTED_PROXIES is not set to *"; exit 1; }
+          [ "$(docker exec app-smoke printenv LOG_CHANNEL)" = "stderr" ] || { echo "LOG_CHANNEL is not stderr"; exit 1; }
+          asset=$(docker exec app-smoke sh -c 'ls public/build/assets 2> /dev/null | head -1')
+          if [ -n "$asset" ]; then
+            curl -fsSI "http://localhost:8080/build/assets/$asset" | grep -qi '^cache-control: public, max-age=31536000, immutable' || { echo "assets in /build/ have no long Cache-Control"; exit 1; }
+          fi
+          # Behind a proxy that ends TLS, Laravel sees https: a guest's redirect from /dashboard keeps the scheme.
+          # Only the stacks with authentication have that route; the others skip this check.
+          location=$(curl -s -o /dev/null -D - -H 'X-Forwarded-Proto: https' http://localhost:8080/dashboard | tr -d '\r' | sed -n 's/^[Ll]ocation: //p')
+          if [ -n "$location" ]; then
+            case "$location" in https://*) ;; *) echo "behind a proxy the redirect is '$location', expected https://"; exit 1 ;; esac
+          else
+            echo "no redirect from /dashboard in this stack: proxy headers not checked"
+          fi
+          # Errors go to stderr: without a database every request that starts a session fails and Laravel logs it
+          docker run -d --name app-log -p 8081:8080 -e APP_ENV=production -e APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= -e DB_CONNECTION=pgsql -e DB_HOST=nowhere app-smoke
+          for i in $(seq 1 30); do curl -fsS http://localhost:8081/up > /dev/null 2>&1 && break; sleep 2; done
+          curl -s -o /dev/null http://localhost:8081/
+          docker logs app-log 2>&1 | grep -q 'production.ERROR' || { echo "Laravel's error is not on stderr"; docker logs app-log; exit 1; }

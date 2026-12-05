@@ -134,7 +134,9 @@ docker volume create --driver local --opt type=none --opt o=bind --opt device=$H
 
 - **Configuration.** Pass settings as environment variables when you start the container; nothing secret is stored in the image. You need at least `APP_KEY` (generate one with `task artisan -- key:generate --show`), `APP_ENV=production`, `APP_URL` and the `DB_` variables.
 - **Deploying.** On every release, run `php artisan migrate --force` and `php artisan optimize` in the container.
-- **HTTPS.** Put a reverse proxy or load balancer in front of the container. The image serves plain HTTP, because it runs as a non-root user and cannot open ports 80 and 443.
+- **HTTPS.** Put a reverse proxy or load balancer in front of the container. The image serves plain HTTP, because it runs as a non-root user and cannot open ports 80 and 443. It trusts the `X-Forwarded-*` headers of that proxy (`TRUSTED_PROXIES=*`, read by `config/trustedproxy.php`), so Laravel sees `https` and the client's address; set `TRUSTED_PROXIES` to the addresses of your ingress, comma separated, to trust only those.
+- **Logs.** The image logs to stderr (`LOG_CHANNEL=stderr`), so `docker logs` and `kubectl logs` show them. Set `LOG_CHANNEL` to use another channel.
+- **Caching.** Files in `/build/` are served with a one-year `Cache-Control`, because their names contain a hash, and OPcache does not check the files again (they never change in the image).
 - **Background work.** The image runs only the web server. For queues and scheduled tasks, start the same image with `php artisan queue:work` or `php artisan schedule:work` as the command.
 - **Files.** Mount a volume at `/app/storage`, or store uploads in object storage.
 - **Server-side rendering.** Inertia SSR is not included, because the image contains no JavaScript runtime. The app works without it.

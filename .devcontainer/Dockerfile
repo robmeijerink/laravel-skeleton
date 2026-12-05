@@ -20,6 +20,9 @@ RUN install-php-extensions pdo_pgsql intl zip bcmath pcntl redis opcache pcov
 # Pest's type coverage runs PHPStan inside the PHP process, and the CLI default of 128M is too little
 RUN echo "memory_limit=1G" > "$PHP_INI_DIR/conf.d/zz-memory.ini"
 
+# An edit to a PHP file shows on the next request: OPcache checks the file timestamps every time instead of every 2 seconds
+RUN echo "opcache.revalidate_freq=0" > "$PHP_INI_DIR/conf.d/zz-opcache.ini"
+
 # Composer only runs the Laravel installer (`laravel new` calls it); Pun installs the packages, runs the
 # Composer scripts and formats, lints and analyses the code (docs/decisions/005-pun.md)
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer

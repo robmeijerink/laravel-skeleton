@@ -203,6 +203,21 @@ php -r '
 '
 bash .skeleton/patch-vite.sh
 
+# ---- 8b. Trusted proxies ----------------------------------------------------------------------
+# Behind an ingress or load balancer that ends TLS, Laravel only trusts the X-Forwarded-* headers of a proxy
+# it knows. It reads config('trustedproxy.proxies') when the code names none. The production image sets
+# TRUSTED_PROXIES=* (Dockerfile); in development it is empty, so nothing is trusted there.
+cat > config/trustedproxy.php <<'PHP'
+<?php
+
+declare(strict_types=1);
+
+return [
+    // Addresses of the proxies to trust, comma separated, or `*` for the one that calls
+    'proxies' => env('TRUSTED_PROXIES'),
+];
+PHP
+
 # ---- 9. Secrets out of the agent's reach: .env lives in .secrets/ and is symlinked ------------
 mkdir -p .secrets
 mv .env .secrets/.env
