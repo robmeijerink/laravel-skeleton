@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.1 - 2026-12-07
 
 Fixes for the 0.4.0 production image and its notes.
 
