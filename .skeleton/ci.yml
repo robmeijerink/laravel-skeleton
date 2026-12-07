@@ -66,7 +66,8 @@ jobs:
           docker exec app-smoke php -r 'exit(ini_get("opcache.validate_timestamps") === "0" ? 0 : 1);' || { echo "OPcache still checks the file timestamps"; exit 1; }
           [ "$(docker exec app-smoke printenv TRUSTED_PROXIES)" = "*" ] || { echo "TRUSTED_PROXIES is not set to *"; exit 1; }
           [ "$(docker exec app-smoke printenv LOG_CHANNEL)" = "stderr" ] || { echo "LOG_CHANNEL is not stderr"; exit 1; }
-          docker exec app-smoke php -r 'exit(@fsockopen("127.0.0.1", 2019) ? 1 : 0);' || { echo "the Caddy admin endpoint listens on 2019"; exit 1; }
+          if docker logs app-smoke 2>&1 | grep -q 'admin endpoint started'; then echo "the Caddy admin endpoint is on"; docker logs app-smoke; exit 1; fi
+          docker exec app-smoke test -L public/storage || { echo "public/storage is not linked to storage/app/public"; exit 1; }
           asset=$(docker exec app-smoke sh -c 'ls public/build/assets 2> /dev/null | head -1')
           if [ -n "$asset" ]; then
             curl -fsSI "http://localhost:8080/build/assets/$asset" | grep -qi '^cache-control: public, max-age=31536000, immutable' || { echo "assets in /build/ have no long Cache-Control"; exit 1; }

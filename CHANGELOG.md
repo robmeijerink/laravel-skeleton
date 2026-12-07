@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+Fixes for the 0.4.0 production image and its notes.
+
+- The image links `public/storage` to `storage/app/public` when it is built. The README told you to run `php artisan storage:link`, which the non-root user cannot do: `public/` belongs to root.
+- The Kubernetes notes list the directories to mount for a read-only filesystem, and the Files note mounts `storage/app` instead of `storage`: a volume on `storage` hides the directories the image creates.
+- ADR 004 no longer tells a project that adopts Octane to turn the Caddy admin endpoint off: `octane:reload` and `octane:status` need it.
+- The smoke test and the project's CI check the effective Caddy configuration for the admin endpoint (the log), not one address, and check the `public/storage` link. The smoke test removes its PHP test file when it fails.
+
 ## 0.4.0 - 2026-12-05
 
 Development serves HTTPS with HTTP/2 and HTTP/3, runs on the same PHP settings as production, and the production image gets defaults for running behind an ingress.

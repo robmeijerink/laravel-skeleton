@@ -49,7 +49,9 @@ ENV LOG_CHANNEL=stderr
 ENV CADDY_GLOBAL_OPTIONS='admin off'
 # Vite file names contain a hash, so a browser may keep /build/ for a year. The image's Caddyfile has a hook for this.
 ENV CADDY_SERVER_EXTRA_DIRECTIVES='header /build/* Cache-Control "public, max-age=31536000, immutable"'
-RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+# public/storage is linked here because www-data cannot write to public/ and so cannot run `php artisan storage:link`
+RUN mkdir -p storage/app/public storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && ln -sfn /app/storage/app/public public/storage \
     && chown -R www-data:www-data storage bootstrap/cache /data/caddy /config/caddy
 USER www-data
 EXPOSE 8080

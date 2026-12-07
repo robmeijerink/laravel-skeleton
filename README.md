@@ -243,7 +243,7 @@ docker volume create --driver local --opt type=none --opt o=bind --opt device=$H
 `task build` creates an image based on FrankenPHP that serves the app on port 8080. It runs as a non-root user and has a health check on Laravel's `/up` route.
 
 - **Configuration.** Pass settings as environment variables when you start the container; nothing secret is stored in the image. You need at least `APP_KEY` (generate one with `task artisan -- key:generate --show`), `APP_ENV=production`, `APP_URL` and the `DB_` variables.
-- **Deploying.** On every release, run `php artisan migrate --force` and `php artisan optimize` in the container. If you serve files of the `public` disk from the container itself, run `php artisan storage:link` as well; the image does not create that link.
+- **Deploying.** On every release, run `php artisan migrate --force` and `php artisan optimize` in the container.
 - **HTTPS.** Put a reverse proxy or load balancer in front of the container. The image serves plain HTTP, because it runs as a non-root user and cannot open ports 80 and 443. It trusts the `X-Forwarded-*` headers of that proxy (`TRUSTED_PROXIES=*`, read by `config/trustedproxy.php`), so Laravel sees `https` and the client's address; set `TRUSTED_PROXIES` to the addresses of your ingress, comma separated, to trust only those.
 - **Logs.** The image logs to stderr (`LOG_CHANNEL=stderr`), so `docker logs` and `kubectl logs` show them. Set `LOG_CHANNEL` to use another channel.
 - **Caching.** Files in `/build/` are served with a one-year `Cache-Control`, because their names contain a hash, and OPcache does not check the files again (they never change in the image).
@@ -252,10 +252,10 @@ docker volume create --driver local --opt type=none --opt o=bind --opt device=$H
   - Use `/up` on port 8080 for the readiness and liveness probes; Kubernetes ignores the image's `HEALTHCHECK`.
   - Run queue workers and the scheduler from the same image with the commands above, or run `php artisan schedule:run` from a CronJob.
   - FrankenPHP starts twice as many PHP threads as it finds CPUs (the log line `FrankenPHP started` shows `total_threads`). Set `FRANKENPHP_CONFIG=num_threads N` to match the CPU limit of the container, and keep N times `memory_limit` (128M in `php.ini-production`) within its memory limit.
-  - With a read-only root filesystem, mount writable volumes (for instance `emptyDir`) on `/data/caddy`, `/config/caddy`, `storage` and `bootstrap/cache`.
+  - With a read-only root filesystem, mount writable volumes (for instance `emptyDir`) on `/data/caddy`, `/config/caddy`, `bootstrap/cache`, `storage/logs`, `storage/framework/cache`, `storage/framework/sessions` and `storage/framework/views`. A volume on `storage` itself would hide the directories the image creates.
   - With several replicas, keep sessions and cache in Redis or the database and uploads in object storage. Logs already go to stderr.
 - **Worker mode.** The image runs classic mode: every request boots the app. Laravel Octane keeps it in memory, which is faster and needs a decision per project, for development and production together: see [stack choices](docs/decisions/004-stack-choices.md).
-- **Files.** Mount a volume at `/app/storage`, or store uploads in object storage.
+- **Files.** Mount a volume at `/app/storage/app` (writable for `www-data`), or store uploads in object storage. The image links `public/storage` to `storage/app/public`, so files of the `public` disk are served from there.
 
 ## Keeping projects up to date
 
