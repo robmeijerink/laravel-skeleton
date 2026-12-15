@@ -100,7 +100,8 @@ fi
 # locks its own Pun, which Dependabot updates; the image's Pun only installs a fresh clone.
 for pkg in laravel/pint larastan/larastan rector/rector; do
   if php -r 'exit(isset(json_decode(file_get_contents("composer.json"), true)["require-dev"][$argv[1]]) ? 0 : 1);' "$pkg"; then
-    pun remove "$pkg"
+    # --dev: since Pun 0.4.12 a package in require-dev is only removed with it
+    pun remove --dev "$pkg"
   fi
 done
 rm -f pint.json phpstan.neon phpstan.neon.dist rector.php

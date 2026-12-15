@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2 - 2026-12-15
+
+Fix `task init` with Pun 0.4.12.
+
+- `init` removes Pint, Larastan and Rector with `pun remove --dev`. Pun 0.4.12 (2026-12-14) no longer removes a package from `require-dev` without `--dev`, so `init` failed for every stack. The weekly smoke test found it; the images install the newest Pun, which is why a Pun release can break the template without a commit.
+
 ## 0.4.1 - 2026-12-07
 
 Fixes for the 0.4.0 production image and its notes.
