@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 - 2026-12-23
 
 Composer is gone from the images: Pun does everything, including creating the project.
 
