@@ -21,7 +21,7 @@ keep_block() { sed -i "/^ *# >>> $2\$/d;/^ *# <<< $2\$/d" "$1"; }
 drop_block() { sed -i "/^ *# >>> $2\$/,/^ *# <<< $2\$/d" "$1"; }
 
 # GitHub's download API answers 504 now and then; a retry is enough. Exported, so the add-on and
-# stub scripts get them too. Composer runs the Laravel installer; Pun installs the packages.
+# stub scripts get them too. Pun installs the packages.
 retry() {
   local attempt
   for attempt in 1 2 3; do
@@ -31,6 +31,5 @@ retry() {
   done
   return 1
 }
-composer() { retry composer "$@"; }
 pun() { retry pun "$@"; }
-export -f retry composer pun
+export -f retry pun

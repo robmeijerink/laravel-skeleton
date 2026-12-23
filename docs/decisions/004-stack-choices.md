@@ -10,7 +10,7 @@
 * **Dev image and production image both on `dunglas/frankenphp:1-php<minor>-trixie`** ([006](006-dev-on-frankenphp.md)).
 
 ## Staying Current
-Everything floats to the latest release (installer, starter kits, Composer, the images' Pun, Bun, Postgres, Mailpit, Redis) **except the PHP minor**, which is written literally in both Dockerfiles. Reason: on 2026-11-23 `php:cli-trixie` was PHP 8.6.0, a day-old minor for which `phpredis` did not compile yet. A floating tag would have broken the build the moment a new PHP appears, while a pinned minor only moves when you move it.
+Everything floats to the latest release (installer, starter kits, the images' Pun, Bun, Postgres, Mailpit, Redis) **except the PHP minor**, which is written literally in both Dockerfiles. Reason: on 2026-11-23 `php:cli-trixie` was PHP 8.6.0, a day-old minor for which `phpredis` did not compile yet. A floating tag would have broken the build the moment a new PHP appears, while a pinned minor only moves when you move it.
 
 * **Dependabot** (weekly) proposes Composer, Bun, Docker image and Actions updates.
 * **The PHP version is changed by hand, in both Dockerfiles.** Dependabot does not recognise the FrankenPHP tag `1-php8.5-trixie` as a PHP version (found 2026-11-24: its PHP 8.6 PR covered only the development image, which then still used `php:cli`). A step in CI and in the smoke test (*PHP versions match*) fails while the two files differ and names the line to change. The tag `php8.5-trixie` might be recognised, but it floats over FrankenPHP majors; a one-line edit about once a year was preferred.
@@ -18,6 +18,7 @@ Everything floats to the latest release (installer, starter kits, Composer, the 
 * **Dependabot in the template** updates only Docker images and Actions: its Composer and Bun jobs failed (no `composer.json` or `package.json` before `init`). The project's version is `.skeleton/dependabot.yml`, moved into place by `init`, like `ci.yml`.
 * **What is required where:** in a generated project the two jobs of `ci.yml` (**Format, Analyse & Test**, **Build Docker Image**); in the template repo the seven *Skeleton smoke test* jobs. The template has no `ci.yml` (kept as `.skeleton/ci.yml`, moved into place by `init`), because without an app it can only fail.
 * **Lesson (2026-11-24):** the first Dependabot PR bumped PHP to 8.6 and was merged by auto-merge although every check was red (`phpredis` does not build on 8.6): branch protection was not yet active. The smoke test caught it; the missing gate let it through. Hence the guard above.
+* **PHP stays on 8.5 for now (checked 2026-12-22).** Pest, Laravel and the other packages allow 8.6: their `php` constraints are lower bounds (`^8.4`, `^8.3`). The 8.6 images (`php:8.6-cli-trixie` and `dunglas/frankenphp:1-php8.6-trixie`) have no `pecl`, and `install-php-extensions` 2.13.4 installs `redis` and `pcov` with it, so the dev image does not build (`pecl: not found`). The minor can move when the installer installs them without `pecl` (its switch to PIE) or the Dockerfiles install them with PIE.
 * **A red Dependabot PR is the only thing that needs attention.** That is the intended amount of maintenance.
 
 ## Production Image

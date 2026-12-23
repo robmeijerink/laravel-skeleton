@@ -40,7 +40,7 @@ tasks:
         fi
 
   volumes:
-    desc: Create the Composer, Bun and Caddy volumes shared by all projects
+    desc: Create the package (php_composer), Bun and Caddy volumes shared by all projects
     internal: true
     silent: true
     run: once
@@ -174,7 +174,7 @@ tasks:
       - "{{.APP}} bash"
 
   build:dev:
-    desc: Rebuild the dev image with the newest PHP, Composer, Pun and Bun
+    desc: Rebuild the dev image with the newest PHP, Pun and Bun
     cmds:
       - "{{.COMPOSE}} build --pull --no-cache app"
 

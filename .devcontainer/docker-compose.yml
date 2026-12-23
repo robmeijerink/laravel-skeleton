@@ -20,14 +20,14 @@ services:
       CLAUDECODE:
       AI_AGENT:
       CURSOR_AGENT:
-      # Pun's package store and result cache, in the shared Composer volume. Copies instead of hardlinks:
+      # Pun's package store and result cache, in the shared volume `php_composer` (named for the Composer cache it once held). Copies instead of hardlinks:
       # vendor/ is on the bind mount, another filesystem, and a hardlink would let an edit in one
       # project's vendor/ change every other project's.
       PUN_CACHE_DIR: /composer/cache/pun
       PUN_LINK_MODE: copy
     volumes:
       - ../:/app
-      # Composer and Bun caches are shared by all projects (like a local ~/.composer and ~/.bun)
+      # The Pun and Bun caches are shared by all projects (like a local ~/.cache and ~/.bun)
       - composer_cache:/composer/cache
       - bun_cache:/root/.bun/install/cache
       # Caddy's local CA and certificates: shared by all projects, so the CA is trusted once (`task trust`)
@@ -83,7 +83,7 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile.dev-agent
-      # The project's own dev image (built first), so the agent has the same PHP, extensions, Composer, Pun and Bun as `app`
+      # The project's own dev image (built first), so the agent has the same PHP, extensions, Pun and Bun as `app`
       additional_contexts:
         devimage: service:app
       args:
@@ -101,8 +101,6 @@ services:
     environment:
       # Tests and artisan use the committed .env.testing (fake keys, the `testing` database), never the dev data
       APP_ENV: testing
-      COMPOSER_HOME: /home/agent/.composer
-      COMPOSER_CACHE_DIR: /home/agent/.cache/composer
       PUN_CACHE_DIR: /home/agent/.cache/composer/pun
       PUN_LINK_MODE: copy
     # .secrets/ is hidden from the agent (empty and read-only), so it can't read what you keep there.

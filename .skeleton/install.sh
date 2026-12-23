@@ -13,8 +13,19 @@ STACK="$1" AUTH="$2" FILAMENT="$3" MAILPIT="$4" REDIS="$5" NAME="$6"
 TMP=/tmp/laravel-app
 rm -rf "$TMP"
 
+# ---- 0. Pun 0.5.0 or later: before it `create-project` took the newest tag of a starter kit (docs/decisions/005-pun.md)
+# The image installs the newest Pun when it is built, but Docker reuses that layer from an earlier build.
+punv=$(command pun --version | awk '{print $2}')
+if [ "$(printf '%s\n' 0.5.0 "$punv" | sort -V | head -n 1)" != 0.5.0 ]; then
+  echo "The dev image has Pun $punv and init needs 0.5.0 or later. Run 'task build:dev', then 'task init' again." >&2
+  exit 1
+fi
+
 # ---- 1. Laravel installer, always the newest release and starter kits -------------------------
-composer global update laravel/installer --no-interaction --quiet
+# `pun x` runs the installer without Composer. The installer calls `composer` for create-project, require,
+# remove and update; /usr/local/bin/composer hands those to Pun (.devcontainer/composer). The installs live
+# in the shared Pun cache, so update the installer first; the first time there is nothing to update yet.
+command pun x update laravel/installer > /dev/null 2>&1 || true
 args=(--database=pgsql --pest --bun --no-boost --no-interaction)
 [ "$AUTH" = 1 ] || args+=(--no-authentication)
 case "$STACK" in
@@ -24,7 +35,7 @@ case "$STACK" in
 esac
 # The kits run a post-install hook (`install:features`) that calls npm when told nothing else; this image
 # has no Node. With this flag the hook skips it and the installer installs the packages with Bun itself.
-(cd /tmp && LARAVEL_INSTALLER_NO_NODE=1 laravel new laravel-app "${args[@]}")
+(cd /tmp && LARAVEL_INSTALLER_NO_NODE=1 command pun x laravel/installer new laravel-app "${args[@]}")
 
 # ---- 2. Merge into the repo: skeleton files win, the app's own files are added ----------------
 # vendor/ and node_modules/ are reinstalled below: their paths and caches point at /tmp
@@ -105,10 +116,7 @@ for pkg in laravel/pint larastan/larastan rector/rector; do
   fi
 done
 rm -f pint.json phpstan.neon phpstan.neon.dist rector.php
-# PHPStan stays below 2.4 for now: 2.4.0 (2026-12-04) changed an internal signature that
-# pest-plugin-type-coverage 5.1.1 calls, so every type-coverage run crashes. Remove the constraint once the
-# plugin supports 2.4 (docs/decisions/007-phpstan-below-2-4.md).
-pun require --dev shipfastlabs/pun:^0.4.6 pestphp/pest-plugin-arch pestphp/pest-plugin-type-coverage laravel/pao "phpstan/phpstan:<2.4"
+pun require --dev shipfastlabs/pun:^0.4.6 pestphp/pest-plugin-arch pestphp/pest-plugin-type-coverage laravel/pao
 # Stricter Laravel defaults (strict models, immutable dates, no destructive commands in production, ...)
 pun require nunomaduro/essentials
 cat > pun.toml <<'TOML'

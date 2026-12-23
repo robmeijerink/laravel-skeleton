@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+Composer is gone from the images: Pun does everything, including creating the project.
+
+- `task init` runs the Laravel installer with `pun x laravel/installer new ...` (Pun 0.5.0 or later: it can `create-project` and takes a starter kit's default branch, as Composer does), after `punx update laravel/installer`, instead of a global Composer install.
+- The dev image has no Composer. `/usr/local/bin/composer` is a small script (`.devcontainer/composer`) that hands the installer's calls (`create-project`, `run`, `remove`, `require`, `update`) and the starter kits' `composer install` to Pun. `unzip`, the global installer, the GitHub API setting and the Composer environment variables are gone with it.
+- PHPStan is no longer constrained below 2.4: `pest-plugin-type-coverage` 5.1.2 supports it ([007](docs/decisions/007-phpstan-below-2-4.md) is closed).
+- `init` stops with a message when the dev image has a Pun older than 0.5.0: Docker reuses the layer that installs Pun from an earlier build of the image, so run `task build:dev` and then `task init` again.
+- The `redis` extension stays on 6.3 (`redis-^6.3`) in both images: phpredis 6.4.0 (2026-12-22) does not build with `install-php-extensions` 2.13.4, so a build without cached layers failed ([010](docs/decisions/010-phpredis-6-3.md)).
+- The shared volume is still called `php_composer`; it now holds Pun's package store and the installs of `pun x`.
+
 ## 0.4.2 - 2026-12-15
 
 Fix `task init` with Pun 0.4.12.

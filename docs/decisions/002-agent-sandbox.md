@@ -1,12 +1,12 @@
 # 002: Agent Sandbox
 
-`task agent` runs Claude Code in a container, so an agent (even in auto-approve mode) can only reach this project and not the rest of the machine. The setup is the one from rust-skeleton, with Laravel specifics: PHP, Pun, Composer and Bun come from the project's own dev image.
+`task agent` runs Claude Code in a container, so an agent (even in auto-approve mode) can only reach this project and not the rest of the machine. The setup is the one from rust-skeleton, with Laravel specifics: PHP, Pun and Bun come from the project's own dev image.
 
 ## What the Sandbox Guarantees
 * **Only the project is mounted.** No home directory, no Docker socket, no host `~/.claude`.
 * **Secrets in `.secrets/` stay out.** `.env` is a symlink to `.secrets/.env` (done by `task init`); in the sandbox `.secrets/` is an empty, read-only `tmpfs`, so the symlink dangles. See [Secrets](#secrets).
 * **Git, Task, Compose and Claude Code config are read-only.** `.git`, `Taskfile.yaml`, `Taskfile.local.yml`, `.devcontainer/` and `.claude/` are mounted read-only, so the agent can't plant a git hook, task, compose change or Claude Code hook that takes effect on the host. As a side effect the agent can't commit; `git status`, `git diff` and `git log` still work. You review and commit yourself.
-* **Own volumes** for `vendor/`, `node_modules/`, the Composer, Pun and Bun caches and the Claude login. The host's `vendor/` is not writable by the agent: Composer scripts (`post-autoload-dump` runs `artisan package:discover`) and service providers in `vendor/` run on the host later.
+* **Own volumes** for `vendor/`, `node_modules/`, the Pun and Bun caches and the Claude login. The host's `vendor/` is not writable by the agent: Composer scripts (`post-autoload-dump` runs `artisan package:discover`) and service providers in `vendor/` run on the host later.
 * **Hardened container:** non-root user (on Linux with your own uid), all capabilities dropped, `no-new-privileges`, a process limit.
 * **No credentials for git remotes**, so the agent can't push.
 * **`php`, `pun`, `composer`, `bun` and `node` are denied** in `.claude/settings.json`; the agent uses `task`, which in the sandbox is `.devcontainer/agent-task.sh` (check, test, fmt, artisan, pun, bun).

@@ -1,0 +1,11 @@
+#!/bin/sh
+# `composer` for what still calls it by name: the Laravel installer (`laravel new` runs `composer create-project`,
+# `run`, `remove`, `require` and `update`) and the `composer ...` lines in the Composer scripts of the starter kits.
+# Pun does the work; Composer itself is not in the image (docs/decisions/005-pun.md).
+case "$1" in
+  install|i)           shift; exec pun install "$@" ;;
+  update|u|upgrade)    shift; exec pun update "$@" ;;
+  require|r|req)       shift; exec pun require "$@" ;;
+  remove|rm|uninstall) shift; exec pun remove "$@" ;;
+  *)                   exec pun composer "$@" ;;
+esac

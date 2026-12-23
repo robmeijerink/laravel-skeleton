@@ -80,7 +80,7 @@ if ! docker compose -f .devcontainer/docker-compose.yml run --rm -T app \
 
 init failed and left a half-created project. Undo it and try again:
   git restore . && git clean -fd      (or discard the folder and clone the template again)
-A failure in the Laravel installer or Composer is often a network hiccup; run `task init` again.
+A failure in the Laravel installer or Pun is often a network hiccup; run `task init` again.
 MSG
   exit 1
 fi

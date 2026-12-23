@@ -98,7 +98,7 @@ If something goes wrong halfway, `init` stops and tells you how to undo the part
 
 | | |
 | :--- | :--- |
-| **PHP 8.5** | On [FrankenPHP](https://frankenphp.dev) in development and production, the same image, with Pun, Composer (for the Laravel installer) and the extensions `pdo_pgsql`, `intl`, `zip`, `bcmath`, `pcntl`, `redis` and `opcache`. The PHP version is the only version that is pinned; you change it by hand in both Dockerfiles. |
+| **PHP 8.5** | On [FrankenPHP](https://frankenphp.dev) in development and production, the same image, with Pun and the extensions `pdo_pgsql`, `intl`, `zip`, `bcmath`, `pcntl`, `redis` and `opcache`. The PHP version is the only version that is pinned; you change it by hand in both Dockerfiles. |
 | **PostgreSQL 18** | For development and tests. Tests use a separate `testing` database, so they never touch your development data. |
 | **Bun** | Replaces Node and npm: installs the frontend packages and runs Vite. |
 | **Redis** | Optional, via `--redis` |
@@ -110,7 +110,7 @@ If something goes wrong halfway, `init` stops and tells you how to undo the part
 
 | Tool | Setting |
 | :--- | :--- |
-| [Pun](https://punphp.com) | One tool, configured in `pun.toml`, that formats like Pint (Laravel preset), lints with Rector's dead-code, code-quality, type-declaration and PHP-upgrade sets, and analyses like PHPStan at **level max**, the strictest level, with Larastan's and Carbon's checks. It also installs the Composer packages and runs the Composer scripts. |
+| [Pun](https://punphp.com) | One tool, configured in `pun.toml`, that formats like Pint (Laravel preset), lints with Rector's dead-code, code-quality, type-declaration and PHP-upgrade sets, and analyses like PHPStan at **level max**, the strictest level, with Larastan's and Carbon's checks. It also installs the Composer packages, runs the Composer scripts and creates the project, so there is no Composer in the images. |
 | [Pest](https://pestphp.com) | Test framework, with the arch and type-coverage plugins. Tests run in parallel, each process with its own copy of the testing database. |
 | Pest arch tests | `tests/Unit/ArchTest.php`, with the `php` and `security` presets. Add your own rules there. |
 | Pest type coverage | Minimum **100%**: every parameter, return value and property must have a type |
@@ -168,7 +168,7 @@ Run `task` without arguments for a searchable menu (needs fzf). Arguments for th
 | `task agent` | Start Claude Code in the sandbox; Claude's own flags go after `--` |
 | `task agent:update` | Rebuild the sandbox with the latest Claude Code |
 | `task build` | Build the production image, tagged with the folder name |
-| `task build:dev` | Rebuild the development image with the latest Composer, Pun, Bun and Laravel installer |
+| `task build:dev` | Rebuild the development image with the latest PHP, Pun and Bun (`task init` fetches the newest Laravel installer itself) |
 
 The quality checks are also Composer scripts, which Pun runs (`task pun -- composer run <script>`), so `task check`, the sandbox and CI all run the same definition:
 
@@ -194,7 +194,7 @@ The quality checks are also Composer scripts, which Pun runs (`task pun -- compo
 
 PostgreSQL is not published on your machine, so it never clashes with the database of another project. To connect a database tool, add a `ports:` entry to the `postgres` service in `.devcontainer/docker-compose.yml`.
 
-The Composer, Pun and Bun download caches are shared between all projects in the Docker volumes `php_composer` (Pun's store is in its `pun` folder) and `bun_cache`. Remove them with `docker volume rm php_composer bun_cache` to start fresh. The volume `php_caddy` holds the local certificate authority for `https://localhost`; if you remove it, run `task trust` again.
+The Pun and Bun download caches are shared between all projects in the Docker volumes `php_composer` (Pun's package store and the Laravel installer are in its `pun` folder; the name is from when Composer's cache lived there) and `bun_cache`. Remove them with `docker volume rm php_composer bun_cache` to start fresh. The volume `php_caddy` holds the local certificate authority for `https://localhost`; if you remove it, run `task trust` again.
 
 **HTTPS in development.** Caddy makes the certificate for `localhost` itself, from its own local CA, and serves HTTP/2 and HTTP/3 too. Run `task trust` once to trust that CA (on macOS it adds it to the system keychain; Firefox keeps its own list and needs `security.enterprise_roots.enabled` in `about:config`). Port 443 is bound on `127.0.0.1`, so one project runs `task dev` at a time.
 
@@ -313,6 +313,9 @@ Another project or program uses port 443, 5173, 8025 or 6379. Only one project r
 **The browser warns about the certificate of https://localhost.**
 Run `task trust` once and restart the browser. The certificate authority is kept in the Docker volume `php_caddy`; if you removed that volume, run `task trust` again. Firefox keeps its own list: set `security.enterprise_roots.enabled` to `true` in `about:config`.
 
+**`task init` says the dev image has an older Pun than 0.5.0.**
+Docker reused the layer that installs Pun from an earlier build of the image. Run `task build:dev`, which rebuilds without the cache, and then `task init` again.
+
 **`task check` fails right after `init`.**
 The latest Laravel release has probably changed something this template relies on. The smoke test in the template repository will show the same failure; fix it in `.skeleton/` there.
 
@@ -326,9 +329,10 @@ The reasoning behind the setup is in [`docs/decisions/`](docs/decisions/):
 - [Stack choices](docs/decisions/004-stack-choices.md): PostgreSQL, Bun, FrankenPHP, and how versions stay current
 - [Pun](docs/decisions/005-pun.md): why Pun replaces Pint, Rector, Larastan and Composer
 - [Development on FrankenPHP](docs/decisions/006-dev-on-frankenphp.md): why development runs on the production image and server
-- [PHPStan below 2.4](docs/decisions/007-phpstan-below-2-4.md): why PHPStan is constrained until Pest's type coverage supports 2.4
+- [PHPStan below 2.4](docs/decisions/007-phpstan-below-2-4.md): why PHPStan was constrained until Pest's type coverage supported 2.4 (ended)
 - [Local HTTPS](docs/decisions/008-local-https.md): why development serves HTTPS with Caddy's own CA while production stays plain HTTP
 - [Production defaults](docs/decisions/009-production-defaults.md): proxy headers, logs, OPcache and caching of the production image
+- [phpredis 6.3](docs/decisions/010-phpredis-6-3.md): why `redis` stays on 6.3 until the extension installer builds 6.4
 
 ## License
 

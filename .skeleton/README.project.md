@@ -32,7 +32,7 @@ Arguments for the underlying tool go after `--`.
 | `task agent` | Start Claude Code in the sandbox; Claude's own flags go after `--` |
 | `task agent:update` | Rebuild the sandbox with the latest Claude Code |
 | `task build` | Build the production image |
-| `task build:dev` | Rebuild the development image with the latest Composer, Pun and Bun |
+| `task build:dev` | Rebuild the development image with the latest PHP, Pun and Bun |
 
 ## Development environment
 

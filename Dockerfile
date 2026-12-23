@@ -3,7 +3,9 @@
 # Production image: FrankenPHP (Caddy + PHP in one process), classic mode (no Octane worker, so no
 # state leaks between requests). The PHP minor must match .devcontainer/Dockerfile; Dependabot bumps both.
 FROM dunglas/frankenphp:1-php8.5-trixie AS base
-RUN install-php-extensions pdo_pgsql intl zip bcmath pcntl redis opcache
+# redis stays on 6.3 for now: phpredis 6.4.0 does not build with install-php-extensions 2.13.4
+# (docs/decisions/010-phpredis-6-3.md); remove the constraint when the installer's next release builds it.
+RUN install-php-extensions pdo_pgsql intl zip bcmath pcntl "redis-^6.3" opcache
 WORKDIR /app
 
 # Build stage: Pun and Bun live only here. The frontend build can call artisan (e.g. route
