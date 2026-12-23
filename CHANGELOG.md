@@ -9,6 +9,7 @@ Composer is gone from the images: Pun does everything, including creating the pr
 - PHPStan is no longer constrained below 2.4: `pest-plugin-type-coverage` 5.1.2 supports it ([007](docs/decisions/007-phpstan-below-2-4.md) is closed).
 - `init` stops with a message when the dev image has a Pun older than 0.5.0: Docker reuses the layer that installs Pun from an earlier build of the image, so run `task build:dev` and then `task init` again.
 - The `redis` extension stays on 6.3 (`redis-^6.3`) in both images: phpredis 6.4.0 (2026-12-22) does not build with `install-php-extensions` 2.13.4, so a build without cached layers failed ([010](docs/decisions/010-phpredis-6-3.md)).
+- Known issue: `task init -- --filament` does not install, because every `openspout` 4.x that Filament requires has a security advisory (PKSA-fzw3-cjhk-3239, 2026-12-23). The advisory is not ignored; the Filament job of the smoke test is allowed to fail until it installs again, which must be true at the next release ([011](docs/decisions/011-filament-variant-may-fail.md)).
 - The shared volume is still called `php_composer`; it now holds Pun's package store and the installs of `pun x`.
 
 ## 0.4.2 - 2026-12-15

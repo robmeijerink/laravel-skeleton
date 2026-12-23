@@ -69,7 +69,7 @@ Add any of these options:
 | Flag | What it does |
 | :--- | :--- |
 | `--no-auth` | Leaves out authentication. With `--react` or `--vue` this installs Laravel's minimal Inertia kit. |
-| `--filament` | Adds a [Filament](https://filamentphp.com) admin panel at `/admin`, next to the frontend you chose |
+| `--filament` | Adds a [Filament](https://filamentphp.com) admin panel at `/admin`, next to the frontend you chose. **Does not install at the moment**: every `openspout` 4.x that Filament requires has a security advisory ([011](docs/decisions/011-filament-variant-may-fail.md)). |
 | `--mailpit` | Adds [Mailpit](https://mailpit.axllent.org), which catches all outgoing mail; view it at http://localhost:8025 |
 | `--redis` | Adds Redis and uses it for the cache, sessions and queues |
 | `--name=<name>` | Sets the project name (default: the folder name) |
@@ -333,6 +333,7 @@ The reasoning behind the setup is in [`docs/decisions/`](docs/decisions/):
 - [Local HTTPS](docs/decisions/008-local-https.md): why development serves HTTPS with Caddy's own CA while production stays plain HTTP
 - [Production defaults](docs/decisions/009-production-defaults.md): proxy headers, logs, OPcache and caching of the production image
 - [phpredis 6.3](docs/decisions/010-phpredis-6-3.md): why `redis` stays on 6.3 until the extension installer builds 6.4
+- [Filament variant](docs/decisions/011-filament-variant-may-fail.md): why the Filament job of the smoke test may fail for now
 
 ## License
 

@@ -20,6 +20,10 @@ jobs:
   variant:
     name: ${{ matrix.flags }}
     runs-on: ubuntu-latest
+    # `--filament` cannot install while every openspout 4.x has a security advisory (PKSA-fzw3-cjhk-3239) and
+    # Filament requires `^4.23`: it runs and shows red, but does not fail the run. Remove this line when
+    # `pun require filament/filament` resolves again (docs/decisions/011-filament-variant-may-fail.md).
+    continue-on-error: ${{ matrix.flags == '--livewire --filament' }}
     strategy:
       fail-fast: false
       matrix:
