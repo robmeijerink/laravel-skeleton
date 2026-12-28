@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1 - 2026-12-28
+
+`task init -- --filament` installs again, and the cache volume is named for what it holds.
+
+- The shared volume `php_composer` is now `pun_cache`, mounted at `/pun-cache` (it is Pun's `PUN_CACHE_DIR` itself, no `pun` folder inside), and the sandbox's `agent_composer_cache` is `agent_pun_cache`, at `/home/agent/.cache/pun`. Both start empty once and fill again with the next install. Docker keeps the old volumes: `docker volume rm php_composer` removes the shared one, and `docker volume ls` shows the sandbox's, `<project>_devcontainer_agent_composer_cache`. `COMPOSER_HOME` stays, because Pun reads the global config from it like Composer does.
+- openspout 4.33.1 (2026-12-24) has the fix for the security advisory (PKSA-fzw3-cjhk-3239) and the advisory lists it as patched, so `pun require filament/filament` resolves without ignoring anything. The smoke test of 2026-12-28 installed Filament 5.12.7 with it.
+- The Filament job of the smoke test no longer has `continue-on-error`: all seven variants must pass for a release again. [011](docs/decisions/011-filament-variant-may-fail.md) is closed, and the README no longer says that `--filament` does not install.
+
 ## 0.5.0 - 2026-12-23
 
 Composer is gone from the images: Pun does everything, including creating the project.

@@ -1,5 +1,7 @@
 # 011: The Filament Variant of the Smoke Test May Fail Until It Installs Again
 
+**Status: ended 2026-12-28.** openspout 4.33.1 (2026-12-24) backports the reader limits (openspout/openspout#485) and the advisory now lists it as patched, so `pun require filament/filament` resolves again: the smoke test of 2026-12-28 installed Filament 5.12.7 with openspout 4.33.1. The `continue-on-error` on the Filament job is removed, so all seven variants gate a release again.
+
 ## Context
 Advisory PKSA-fzw3-cjhk-3239 (high, 2026-12-23: unbounded attributes in a crafted ODS or XLSX file exhaust memory) affects `openspout/openspout` `>=3.4.0 <=5.16.0`. Every version of Filament requires `openspout ^4.23`, and there is no 4.x without the advisory, so `pun require filament/filament` cannot resolve while Pun and Composer block insecure versions (the default). Real Composer in a clean container gives the same result, so it is not caused by the template. `--livewire --filament` is one of the seven smoke-test jobs, and the release workflow needs a passing run.
 

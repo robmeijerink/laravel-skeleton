@@ -69,7 +69,7 @@ Add any of these options:
 | Flag | What it does |
 | :--- | :--- |
 | `--no-auth` | Leaves out authentication. With `--react` or `--vue` this installs Laravel's minimal Inertia kit. |
-| `--filament` | Adds a [Filament](https://filamentphp.com) admin panel at `/admin`, next to the frontend you chose. **Does not install at the moment**: every `openspout` 4.x that Filament requires has a security advisory ([011](docs/decisions/011-filament-variant-may-fail.md)). |
+| `--filament` | Adds a [Filament](https://filamentphp.com) admin panel at `/admin`, next to the frontend you chose. |
 | `--mailpit` | Adds [Mailpit](https://mailpit.axllent.org), which catches all outgoing mail; view it at http://localhost:8025 |
 | `--redis` | Adds Redis and uses it for the cache, sessions and queues |
 | `--name=<name>` | Sets the project name (default: the folder name) |
@@ -194,7 +194,7 @@ The quality checks are also Composer scripts, which Pun runs (`task pun -- compo
 
 PostgreSQL is not published on your machine, so it never clashes with the database of another project. To connect a database tool, add a `ports:` entry to the `postgres` service in `.devcontainer/docker-compose.yml`.
 
-The Pun and Bun download caches are shared between all projects in the Docker volumes `php_composer` (Pun's package store and the Laravel installer are in its `pun` folder; the name is from when Composer's cache lived there) and `bun_cache`. Remove them with `docker volume rm php_composer bun_cache` to start fresh. The volume `php_caddy` holds the local certificate authority for `https://localhost`; if you remove it, run `task trust` again.
+The Pun and Bun download caches are shared between all projects in the Docker volumes `pun_cache` (Pun's package store, its result cache and the Laravel installer) and `bun_cache`. Remove them with `docker volume rm pun_cache bun_cache` to start fresh. The volume `php_caddy` holds the local certificate authority for `https://localhost`; if you remove it, run `task trust` again.
 
 **HTTPS in development.** Caddy makes the certificate for `localhost` itself, from its own local CA, and serves HTTP/2 and HTTP/3 too. Run `task trust` once to trust that CA (on macOS it adds it to the system keychain; Firefox keeps its own list and needs `security.enterprise_roots.enabled` in `about:config`). Port 443 is bound on `127.0.0.1`, so one project runs `task dev` at a time.
 
@@ -333,7 +333,7 @@ The reasoning behind the setup is in [`docs/decisions/`](docs/decisions/):
 - [Local HTTPS](docs/decisions/008-local-https.md): why development serves HTTPS with Caddy's own CA while production stays plain HTTP
 - [Production defaults](docs/decisions/009-production-defaults.md): proxy headers, logs, OPcache and caching of the production image
 - [phpredis 6.3](docs/decisions/010-phpredis-6-3.md): why `redis` stays on 6.3 until the extension installer builds 6.4
-- [Filament variant](docs/decisions/011-filament-variant-may-fail.md): why the Filament job of the smoke test may fail for now
+- [Filament variant](docs/decisions/011-filament-variant-may-fail.md): why the Filament job of the smoke test was allowed to fail while every openspout 4.x had a security advisory (ended)
 
 ## License
 
